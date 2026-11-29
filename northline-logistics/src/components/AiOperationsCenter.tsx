@@ -1,0 +1,890 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  Bot,
+  Calendar,
+  CheckCheck,
+  Clock,
+  Globe,
+  Loader2,
+  Mail,
+  RefreshCw,
+  Send,
+  Shield,
+  Users,
+} from 'lucide-react';
+import type {
+  AiOpsStateSnapshot,
+  AppointmentBooking,
+  BiReportResult,
+} from '../data/aiOpsTypes';
+import { ROUTE_HUBS, type CrmStage } from '../data/freightData';
+
+interface AiOperationsCenterProps {
+  opsState: AiOpsStateSnapshot;
+  onSyncSnapshot: (snapshot: AiOpsStateSnapshot) => void;
+  onAskAiWithPrompt: (prompt: string) => void;
+  onUpdateCrmStage: (id: string, stage: CrmStage) => void;
+}
+
+type OpsTab = 'leads' | 'appointments' | 'emails' | 'bi' | 'admin';
+
+const STANDARD_SLOTS = ['08:00 AM', '10:30 AM', '01:30 PM', '04:00 PM'];
+
+export const AiOperationsCenter: React.FC<AiOperationsCenterProps> = ({
+  opsState,
+  onSyncSnapshot,
+  onAskAiWithPrompt,
+  onUpdateCrmStage,
+}) => {
+  const [activeTab, setActiveTab] = useState<OpsTab>('leads');
+  const [biLoading, setBiLoading] = useState(false);
+  const [recoveryLoading, setRecoveryLoading] = useState(false);
+  const [actionBannerMsg, setActionBannerMsg] = useState<string | null>(null);
+  const [errorBannerMsg, setErrorBannerMsg] = useState<string | null>(null);
+
+  // Appointment Form State
+  const [aptHubId, setAptHubId] = useState('dallas');
+  const [aptDate, setAptDate] = useState(() =>
+    new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  );
+  const [aptSlot, setAptSlot] = useState('10:30 AM');
+  const [aptName, setAptName] = useState('');
+  const [aptEmail, setAptEmail] = useState('');
+  const [aptPickup, setAptPickup] = useState('Dallas, TX');
+  const [aptDest, setAptDest] = useState('Los Angeles, CA');
+  const [aptCargo, setAptCargo] = useState('Palletized Industrial Freight');
+
+  // Site Content Admin Draft
+  const [bannerDraft, setBannerDraft] = useState(opsState.siteContent.bannerHeadline);
+  const [corridorDraft, setCorridorDraft] = useState(opsState.siteContent.featuredCorridor);
+
+  const unreadCount = opsState.notifications.filter((n) => !n.read).length;
+
+  const bookedSlotsForSelectedDate = useMemo(() => {
+    return new Set(
+      opsState.appointments
+        .filter((a) => a.hubId === aptHubId && a.date === aptDate)
+        .map((a) => a.timeSlot)
+    );
+  }, [opsState.appointments, aptHubId, aptDate]);
+
+  const visitorTopicBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const ev of opsState.visitorEvents) {
+      counts.set(ev.interestTag, (counts.get(ev.interestTag) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [opsState.visitorEvents]);
+
+  const handleGenerateBiReport = async () => {
+    setBiLoading(true);
+    setErrorBannerMsg(null);
+    setActionBannerMsg(null);
+    try {
+      const res = await fetch('/api/ai/bi-report', { method: 'POST' });
+      const data = (await res.json()) as {
+        report?: BiReportResult;
+        snapshot?: AiOpsStateSnapshot;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error || 'Failed to generate BI report');
+      if (data.snapshot) onSyncSnapshot(data.snapshot);
+      setActionBannerMsg('Executive BI performance report updated from live visitor & CRM telemetry.');
+    } catch (err) {
+      setErrorBannerMsg(err instanceof Error ? err.message : 'Unable to generate BI report.');
+    } finally {
+      setBiLoading(false);
+    }
+  };
+
+  const handleRunRecoverySweep = async () => {
+    setRecoveryLoading(true);
+    setErrorBannerMsg(null);
+    setActionBannerMsg(null);
+    try {
+      const res = await fetch('/api/ai/recover-enquiries', { method: 'POST' });
+      const data = (await res.json()) as {
+        message?: string;
+        snapshot?: AiOpsStateSnapshot;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error || 'Failed to run recovery sweep');
+      if (data.snapshot) onSyncSnapshot(data.snapshot);
+      setActionBannerMsg(data.message || 'Recovery emails generated and logged.');
+    } catch (err) {
+      setErrorBannerMsg(err instanceof Error ? err.message : 'Unable to send recovery emails.');
+    } finally {
+      setRecoveryLoading(false);
+    }
+  };
+
+  const handleBookAppointment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aptName.trim() || !aptEmail.trim()) return;
+    setErrorBannerMsg(null);
+    const res = await fetch('/api/appointments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        hubId: aptHubId,
+        date: aptDate,
+        timeSlot: aptSlot,
+        customerName: aptName.trim(),
+        customerEmail: aptEmail.trim(),
+        pickupLocation: aptPickup.trim(),
+        destinationLocation: aptDest.trim(),
+        cargoType: aptCargo.trim(),
+        serviceType: 'Full Truckload (FTL)',
+      }),
+    });
+    const data = (await res.json()) as {
+      booking?: AppointmentBooking;
+      snapshot?: AiOpsStateSnapshot;
+    };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+    setAptName('');
+    setAptEmail('');
+    setActionBannerMsg(
+      `Appointment ${data.booking?.id ?? ''} confirmed on ${aptDate} (${aptSlot}) with email confirmation sent.`
+    );
+  };
+
+  const handleSendReminder = async (id: string) => {
+    const res = await fetch(`/api/appointments/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'remind' }),
+    });
+    const data = (await res.json()) as { snapshot?: AiOpsStateSnapshot };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+    setActionBannerMsg(`Automated reminder email sent for appointment ${id}.`);
+  };
+
+  const handleRescheduleNextDay = async (apt: AppointmentBooking) => {
+    const nextDate = new Date(new Date(apt.date).getTime() + 86400000).toISOString().slice(0, 10);
+    const res = await fetch(`/api/appointments/${apt.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: nextDate }),
+    });
+    const data = (await res.json()) as { snapshot?: AiOpsStateSnapshot };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+    setActionBannerMsg(`Appointment ${apt.id} rescheduled to ${nextDate}.`);
+  };
+
+  const handleMarkAllRead = async () => {
+    const res = await fetch('/api/notifications/read-all', { method: 'POST' });
+    const data = (await res.json()) as { snapshot?: AiOpsStateSnapshot };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+  };
+
+  const handleUpdatePolicy = async (patch: Record<string, unknown>) => {
+    const res = await fetch('/api/policy', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    const data = (await res.json()) as { snapshot?: AiOpsStateSnapshot };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+    setActionBannerMsg('AI decision limits updated.');
+  };
+
+  const handleSaveSiteContent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/site-content', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bannerHeadline: bannerDraft,
+        featuredCorridor: corridorDraft,
+        lastUpdatedBy: 'Admin Operations',
+      }),
+    });
+    const data = (await res.json()) as { snapshot?: AiOpsStateSnapshot };
+    if (data.snapshot) onSyncSnapshot(data.snapshot);
+    setActionBannerMsg('Live website operations banner updated immediately.');
+  };
+
+  return (
+    <section id="ai-ops" className="relative w-full space-y-6 py-2">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold text-cyan-400 mb-1.5">
+            Autonomous Operations Engine · Guardrails, Qualification, Scheduling &amp; BI
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight [text-wrap:balance] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+            Business Operations &amp; Intelligence Center
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onAskAiWithPrompt('I want to transport goods from Texas to California')}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs transition-colors cursor-pointer self-start lg:self-auto"
+        >
+          <Bot className="w-4 h-4" />
+          <span>Test Texas → California AI Journey</span>
+        </button>
+      </div>
+
+      {actionBannerMsg && (
+        <div className="p-3.5 rounded-xl bg-emerald-500/12 border border-emerald-500/35 text-xs text-emerald-200 flex items-center justify-between gap-3">
+          <span>{actionBannerMsg}</span>
+          <button
+            type="button"
+            onClick={() => setActionBannerMsg(null)}
+            className="text-emerald-300 hover:text-white cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {errorBannerMsg && (
+        <div className="p-3.5 rounded-xl bg-rose-500/12 border border-rose-500/35 text-xs text-rose-200 flex items-center justify-between gap-3">
+          <span>{errorBannerMsg}</span>
+          <button
+            type="button"
+            onClick={() => setErrorBannerMsg(null)}
+            className="text-rose-300 hover:text-white cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* 5-Pillar Tab Selector */}
+      <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[#080d14]/70 border border-white/12">
+        {(
+          [
+            { id: 'leads', label: 'Lead Qualification & CRM', icon: Users },
+            { id: 'appointments', label: 'Appointments & Slots', icon: Calendar },
+            { id: 'emails', label: 'Emails & Recovery', icon: Mail },
+            { id: 'bi', label: 'BI & Visitor Analytics', icon: BarChart3 },
+            {
+              id: 'admin',
+              label: `Admin, Alerts (${unreadCount}) & Limits`,
+              icon: Shield,
+            },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#0047FF] text-white'
+                  : 'text-slate-300 hover:text-white hover:bg-white/8'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: LEAD QUALIFICATION & CRM SYNC */}
+      {activeTab === 'leads' && (
+        <div className="bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                AI Lead Scoring &amp; Sales Qualification Queue
+              </h2>
+              <p className="text-xs text-slate-300">
+                Hot threshold locked at {opsState.policy.hotLeadThreshold}/100. High-scoring enquiries route to Sales Desk automatically.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleRunRecoverySweep()}
+              disabled={recoveryLoading}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-[#0047FF] hover:text-white text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              {recoveryLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Mail className="w-3.5 h-3.5 text-cyan-400" />
+              )}
+              <span>Follow-Up on Unbooked Leads</span>
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/12 text-[11px] text-slate-400">
+                  <th className="py-2 pr-3 font-medium">Account / Contact</th>
+                  <th className="py-2 px-3 font-medium">Lane &amp; Cargo</th>
+                  <th className="py-2 px-3 font-medium">AI Qualification</th>
+                  <th className="py-2 px-3 font-medium">Stage &amp; Assignee</th>
+                  <th className="py-2 pl-3 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/8 text-xs">
+                {opsState.crmRecords.map((rec) => {
+                  const meta = opsState.leadMeta[rec.id];
+                  const score = meta?.leadScore ?? 72;
+                  const tier = meta?.leadTier ?? 'Warm';
+                  return (
+                    <tr key={rec.id} className="hover:bg-white/5">
+                      <td className="py-3 pr-3">
+                        <div className="font-mono-tabular text-[11px] text-cyan-400">{rec.id}</div>
+                        <div className="font-semibold text-white">{rec.accountName}</div>
+                        <div className="text-[11px] text-slate-400">
+                          {rec.contactPerson} · {rec.contactEmail}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-slate-200">
+                        <div className="font-medium">{rec.lane}</div>
+                        <div className="text-[11px] text-slate-400">
+                          {meta?.cargoType ?? rec.equipment}
+                          {meta?.pickupDate ? ` · Pickup ${meta.pickupDate}` : ''}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tabular font-bold text-white">{score}/100</span>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              tier === 'Hot'
+                                ? 'bg-[#0047FF] text-white'
+                                : tier === 'Warm'
+                                  ? 'bg-cyan-500/20 text-cyan-300'
+                                  : 'bg-white/10 text-slate-300'
+                            }`}
+                          >
+                            {tier}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 mt-0.5">
+                          Via {meta?.qualifiedBy ?? 'AI Assistant'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-white">
+                          {rec.stage} · ${rec.estimatedValue.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-slate-400">{rec.assignedWorker}</div>
+                      </td>
+                      <td className="py-3 pl-3 text-right space-x-2 whitespace-nowrap">
+                        {rec.stage !== 'Booked' && rec.stage !== 'In Transit' && (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateCrmStage(rec.id, 'Booked')}
+                            className="px-2.5 py-1.5 rounded bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-[11px] cursor-pointer"
+                          >
+                            Book
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onAskAiWithPrompt(
+                              `Draft and send a personalized follow-up email for CRM ${rec.id} (${rec.accountName}, lane ${rec.lane}) and update notes.`
+                            )
+                          }
+                          className="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium cursor-pointer"
+                        >
+                          Follow-Up
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: APPOINTMENT MANAGEMENT */}
+      {activeTab === 'appointments' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 sm:p-6">
+          <form onSubmit={handleBookAppointment} className="lg:col-span-5 space-y-3.5">
+            <h2 className="font-display text-2xl font-bold text-white">
+              Check Slots &amp; Schedule Pickup
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] text-slate-300 mb-1">Origin Terminal</label>
+                <select
+                  value={aptHubId}
+                  onChange={(e) => setAptHubId(e.target.value)}
+                  className="w-full h-9 px-2.5 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+                >
+                  {ROUTE_HUBS.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.city}, {h.state}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-300 mb-1">Date</label>
+                <input
+                  type="date"
+                  value={aptDate}
+                  onChange={(e) => setAptDate(e.target.value)}
+                  className="w-full h-9 px-2.5 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="text-[11px] text-slate-300 mb-1.5">Available Time Slots</div>
+              <div className="grid grid-cols-2 gap-2">
+                {STANDARD_SLOTS.map((slot) => {
+                  const taken = bookedSlotsForSelectedDate.has(slot);
+                  const selected = aptSlot === slot;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={taken}
+                      onClick={() => setAptSlot(slot)}
+                      className={`py-2 px-3 rounded-lg text-xs font-mono-tabular font-semibold border transition-colors ${
+                        taken
+                          ? 'bg-white/5 border-white/8 text-slate-500 line-through cursor-not-allowed'
+                          : selected
+                            ? 'bg-[#0047FF] border-cyan-400 text-white cursor-pointer'
+                            : 'bg-[#070b11] border-white/15 text-slate-200 hover:border-cyan-400 cursor-pointer'
+                      }`}
+                    >
+                      {slot} {taken ? '(Booked)' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                placeholder="Customer Name"
+                value={aptName}
+                onChange={(e) => setAptName(e.target.value)}
+                className="h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Email"
+                value={aptEmail}
+                onChange={(e) => setAptEmail(e.target.value)}
+                className="h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={aptPickup}
+                onChange={(e) => setAptPickup(e.target.value)}
+                placeholder="Pickup Location"
+                className="h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={aptDest}
+                onChange={(e) => setAptDest(e.target.value)}
+                placeholder="Destination"
+                className="h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+            </div>
+
+            <input
+              type="text"
+              value={aptCargo}
+              onChange={(e) => setAptCargo(e.target.value)}
+              placeholder="Cargo Type & Weight"
+              className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+            />
+
+            <button
+              type="submit"
+              className="w-full h-10 rounded-lg bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs cursor-pointer"
+            >
+              Confirm Slot &amp; Send Email Confirmation
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 space-y-3">
+            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-cyan-400" />
+              <span>Confirmed Dock &amp; Pickup Appointments ({opsState.appointments.length})</span>
+            </h3>
+            <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+              {opsState.appointments.map((apt) => (
+                <div
+                  key={apt.id}
+                  className="p-4 rounded-xl bg-[#070b11]/75 border border-white/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono-tabular text-cyan-400 font-bold">{apt.id}</span>
+                      <span className="font-semibold text-white">{apt.companyName}</span>
+                      <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] text-slate-200">
+                        {apt.status}
+                      </span>
+                      <span className="text-[10px] text-sky-300">By {apt.createdBy}</span>
+                    </div>
+                    <div className="text-xs text-slate-300">
+                      {apt.date} at <strong className="text-white">{apt.timeSlot}</strong> ·{' '}
+                      {apt.hubName}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {apt.pickupLocation} → {apt.destinationLocation} · {apt.cargoType}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleRescheduleNextDay(apt)}
+                      className="px-2.5 py-1.5 rounded bg-white/8 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer"
+                    >
+                      +1 Day
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSendReminder(apt.id)}
+                      className="px-2.5 py-1.5 rounded bg-[#0047FF]/22 hover:bg-[#0047FF] text-cyan-300 hover:text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                    >
+                      Send Reminder
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: FOLLOW-UPS & EMAIL COMMUNICATION */}
+      {activeTab === 'emails' && (
+        <div className="bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                Automated Follow-Ups &amp; Customer Email Outbox
+              </h2>
+              <p className="text-xs text-slate-300">
+                Personalized booking confirmations, reminders, dispatch updates, and stalled-quote recovery drafts.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleRunRecoverySweep()}
+              disabled={recoveryLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs cursor-pointer"
+            >
+              {recoveryLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Send className="w-3.5 h-3.5" />
+              )}
+              <span>Recover Stalled Enquiries Now</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {opsState.emails.map((eml) => (
+              <div
+                key={eml.id}
+                className="p-4 rounded-xl bg-[#070b11]/75 border border-white/12 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="px-2 py-0.5 rounded bg-cyan-500/18 text-cyan-300 font-semibold text-[10px]">
+                    {eml.category}
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-slate-400">
+                    {eml.id} · {eml.createdAt}
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-white">{eml.subject}</div>
+                <div className="text-[11px] text-slate-400">
+                  To: {eml.toName} ({eml.toEmail})
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed pt-1 border-t border-white/8">
+                  {eml.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: BUSINESS INTELLIGENCE & VISITOR ANALYTICS */}
+      {activeTab === 'bi' && (
+        <div className="bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                Visitor Behavior &amp; Executive Business Intelligence
+              </h2>
+              <p className="text-xs text-slate-300">
+                Real-time website interest telemetry analyzed by Gemini to surface lane opportunities and conversion risks.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleGenerateBiReport()}
+              disabled={biLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs cursor-pointer"
+            >
+              {biLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              <span>Generate AI BI Report</span>
+            </button>
+          </div>
+
+          {opsState.latestBiReport && (
+            <div className="p-5 rounded-xl bg-[#0a1320]/85 border border-cyan-400/35 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-2xl font-bold text-cyan-300">
+                  {opsState.latestBiReport.headline}
+                </h3>
+                <span className="font-mono-tabular text-xs text-slate-300">
+                  Conversion Rate: {opsState.latestBiReport.conversionRatePct}% ·{' '}
+                  {opsState.latestBiReport.generatedAt}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {opsState.latestBiReport.executiveSummary}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-white/10 text-xs">
+                <div>
+                  <div className="font-bold text-emerald-300 mb-1.5">Opportunities</div>
+                  <ul className="space-y-1 text-slate-300 list-disc pl-4">
+                    {opsState.latestBiReport.topOpportunities.map((o, i) => (
+                      <li key={i}>{o}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-bold text-rose-300 mb-1.5">Potential Problems</div>
+                  <ul className="space-y-1 text-slate-300 list-disc pl-4">
+                    {opsState.latestBiReport.potentialProblems.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-bold text-cyan-300 mb-1.5">Recommended Next Steps</div>
+                  <ul className="space-y-1 text-slate-300 list-disc pl-4">
+                    {opsState.latestBiReport.recommendedActions.map((a, i) => (
+                      <li key={i}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-4 rounded-xl bg-[#070b11]/70 border border-white/10 space-y-3">
+              <div className="text-xs font-bold text-white flex items-center gap-2">
+                <Activity className="w-4 h-4 text-cyan-400" />
+                <span>Identified Visitor Interests</span>
+              </div>
+              <div className="space-y-2.5">
+                {visitorTopicBreakdown.map((item) => {
+                  const maxCount = visitorTopicBreakdown[0]?.count || 1;
+                  const pct = Math.round((item.count / maxCount) * 100);
+                  return (
+                    <div key={item.tag} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-200">{item.tag}</span>
+                        <span className="font-mono-tabular text-cyan-400">{item.count} views</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-[#0047FF] to-cyan-400" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#070b11]/70 border border-white/10 space-y-2.5">
+              <div className="text-xs font-bold text-white">Live Visitor Activity Stream</div>
+              <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                {opsState.visitorEvents.slice(0, 12).map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="py-1.5 border-b border-white/8 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div>
+                      <span className="text-white font-medium">{ev.topic}</span>
+                      <span className="text-slate-400"> · {ev.action}</span>
+                    </div>
+                    <span className="font-mono-tabular text-[10px] text-cyan-300 shrink-0">
+                      #{ev.pageId}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: ADMIN, TEAM NOTIFICATIONS, GUARDRAILS & SITE CONTENT */}
+      {activeTab === 'admin' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Team Notifications Feed */}
+          <div className="lg:col-span-6 bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white flex items-center gap-2">
+                <Bell className="w-5 h-5 text-cyan-400" />
+                <span>Internal Staff Notifications</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() => void handleMarkAllRead()}
+                className="inline-flex items-center gap-1 text-xs text-cyan-300 hover:text-cyan-200 cursor-pointer"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                <span>Mark All Read</span>
+              </button>
+            </div>
+
+            <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+              {opsState.notifications.map((n) => (
+                <div
+                  key={n.id}
+                  className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                    n.read
+                      ? 'bg-[#070b11]/45 border-white/8 opacity-75'
+                      : 'bg-[#0a1320]/85 border-cyan-400/35'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-cyan-400">{n.targetTeam}</span>
+                    <span className="text-[10px] text-slate-400">{n.createdAt}</span>
+                  </div>
+                  <div className="font-semibold text-white">{n.title}</div>
+                  <p className="text-slate-300">{n.summary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Defined Guardrails & Site Content Management */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 space-y-4">
+              <h2 className="font-display text-2xl font-bold text-white flex items-center gap-2">
+                <Shield className="w-5 h-5 text-cyan-400" />
+                <span>Defined AI Decision Limits</span>
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label className="block text-slate-400 mb-1">Max Auto-Quote ($)</label>
+                  <input
+                    type="number"
+                    value={opsState.policy.maxAutoQuoteUsd}
+                    onChange={(e) =>
+                      void handleUpdatePolicy({ maxAutoQuoteUsd: Number(e.target.value) })
+                    }
+                    className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 font-mono-tabular text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1">Max Auto-Discount (%)</label>
+                  <input
+                    type="number"
+                    value={opsState.policy.maxAutoDiscountPct}
+                    onChange={(e) =>
+                      void handleUpdatePolicy({ maxAutoDiscountPct: Number(e.target.value) })
+                    }
+                    className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 font-mono-tabular text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1">Hot Lead Score</label>
+                  <input
+                    type="number"
+                    value={opsState.policy.hotLeadThreshold}
+                    onChange={(e) =>
+                      void handleUpdatePolicy({ hotLeadThreshold: Number(e.target.value) })
+                    }
+                    className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 font-mono-tabular text-white"
+                  />
+                </div>
+              </div>
+              <label className="flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={opsState.policy.allowWebsiteNoticeUpdate}
+                  onChange={(e) =>
+                    void handleUpdatePolicy({ allowWebsiteNoticeUpdate: e.target.checked })
+                  }
+                  className="accent-cyan-400"
+                />
+                <span>Allow AI Assistant to update approved website dispatch banner</span>
+              </label>
+            </div>
+
+            <form
+              onSubmit={handleSaveSiteContent}
+              className="bg-[#080d14]/55 border border-white/12 rounded-2xl p-5 space-y-3"
+            >
+              <h2 className="font-display text-2xl font-bold text-white flex items-center gap-2">
+                <Globe className="w-5 h-5 text-cyan-400" />
+                <span>Approved Website Content Notice</span>
+              </h2>
+              <div className="text-[11px] text-slate-400">
+                Last updated by {opsState.siteContent.lastUpdatedBy} ({opsState.siteContent.updatedAt})
+              </div>
+              <input
+                type="text"
+                value={bannerDraft}
+                onChange={(e) => setBannerDraft(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={corridorDraft}
+                onChange={(e) => setCorridorDraft(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg bg-[#070b11] border border-white/15 text-xs text-white"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs cursor-pointer"
+                >
+                  Save Site Notice
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskAiWithPrompt(
+                      'Update the website dispatch banner to announce fast Texas to California I-10 express dry van and reefer capacity available today.'
+                    )
+                  }
+                  className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-xs cursor-pointer"
+                >
+                  Let AI Rewrite Notice
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};

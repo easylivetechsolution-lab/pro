@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../northline-logistics/src";
 
 @theme {
   --font-serif: 'Cormorant Garamond', Georgia, serif;

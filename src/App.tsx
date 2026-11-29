@@ -8,6 +8,8 @@ import MarkwellApp from './projects/ecommerce/markwell furniture/src/App';
 import FirmansApp from './projects/real-estate/firmans-home-exterior-and-interior-remodeling/src/App';
 import AgrifutureApp from './projects/agency/agrifuture/src/App';
 import AetherCleanApp from './projects/professional-services/3d-luxury-cleaning/src/App';
+import NorthlineApp from '../northline-logistics/src/App';
+import './projects/logistics/northline.css';
 import easyliveLogo from './assets/easylive-image.png';
 
 const PROJECT_REGISTRY = {
@@ -64,6 +66,7 @@ const PROJECT_REGISTRY = {
     icon: '🚛',
     description: 'Supply chain tracking, freight management, and delivery services.',
     projects: {
+      northline: 'logistics/northline-logistics',
       'hearts-and-mind': 'logistics/hearts-and-mind-medical-export',
       'log-p1': 'logistics/project-1',
       'log-p2': 'logistics/project-2',
@@ -116,6 +119,8 @@ const App = () => {
       <Route path="/aurelia" element={<AureliaApp />} />
       <Route path="/pearlview" element={<PearlviewApp />} />
       <Route path="/hearts-and-mind" element={<HeartsAndMindApp />} />
+      <Route path="/northline/*" element={<NorthlineApp />} />
+      <Route path="/northline" element={<NorthlineApp />} />
       <Route path="/markwell/*" element={<MarkwellApp />} />
       <Route path="/markwell" element={<MarkwellApp />} />
       <Route path="/firmans/*" element={<FirmansApp />} />

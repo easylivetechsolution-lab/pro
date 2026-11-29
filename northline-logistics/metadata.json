@@ -1,0 +1,6 @@
+{
+  "name": "Northline Logistics",
+  "description": "Cinematic scroll-driven 3D transportation, freight logistics, live CRM, referral program, and shipment tracking platform for Northline Logistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
