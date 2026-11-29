@@ -1,1 +1,12 @@
+.git/
+.vercel/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+**/coverage/
+.DS_Store
 .aether-clean-download/
+northline-logistics/.aistudio/
+northline-logistics/.data/
