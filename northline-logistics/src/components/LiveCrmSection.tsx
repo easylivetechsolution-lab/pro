@@ -9,12 +9,13 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import type { LeadMetadata } from '../data/aiOpsTypes';
+import type { LeadMetadata, PaymentCheckout } from '../data/aiOpsTypes';
 import { CrmRecord, CrmStage } from '../data/freightData';
 
 interface LiveCrmSectionProps {
   records: CrmRecord[];
   leadMeta?: Record<string, LeadMetadata>;
+  payments?: PaymentCheckout[];
   onAddRecord: (record: CrmRecord) => void;
   onUpdateStage: (id: string, nextStage: CrmStage) => void;
   onUpdateNotes: (id: string, notes: string, unitAssigned?: string) => void;
@@ -35,6 +36,7 @@ const NEXT_STAGE: Record<CrmStage, CrmStage> = {
 export const LiveCrmSection: React.FC<LiveCrmSectionProps> = ({
   records,
   leadMeta,
+  payments = [],
   onAddRecord,
   onUpdateStage,
   onUpdateNotes,
@@ -73,6 +75,13 @@ export const LiveCrmSection: React.FC<LiveCrmSectionProps> = ({
 
   const activeRecord =
     records.find((r) => r.id === selectedId) ?? filteredRecords[0] ?? records[0];
+  const activeHasPaidDeposit = activeRecord ? payments.some((payment) => payment.crmLeadId === activeRecord.id && payment.status === 'Paid') : false;
+  const activeHasConfirmedUnit = Boolean(activeRecord && activeRecord.unitAssigned && !/pending|unassigned/i.test(activeRecord.unitAssigned));
+  const canAdvanceActive = Boolean(activeRecord && (
+    activeRecord.stage === 'New Lead' ||
+    (activeRecord.stage === 'Booked' && activeHasPaidDeposit && activeHasConfirmedUnit) ||
+    activeRecord.stage === 'In Transit'
+  ));
 
   const pipelineValue = useMemo(
     () => records.reduce((sum, r) => sum + r.estimatedValue, 0),
@@ -429,7 +438,7 @@ export const LiveCrmSection: React.FC<LiveCrmSectionProps> = ({
                       <span className="text-xs font-medium text-slate-300">
                         Worker Actions
                       </span>
-                      {activeRecord.stage !== 'Delivered' && (
+                      {canAdvanceActive && (
                         <button
                           type="button"
                           onClick={() =>
@@ -440,6 +449,14 @@ export const LiveCrmSection: React.FC<LiveCrmSectionProps> = ({
                           <span>Advance to {NEXT_STAGE[activeRecord.stage]}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         </button>
+                      )}
+                      {!canAdvanceActive && activeRecord.stage === 'Quoted' && (
+                        <button type="button" onClick={onOpenAiOps} className="rounded-lg border border-cyan-300/25 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-400/20">
+                          Manage deposit checkout
+                        </button>
+                      )}
+                      {!canAdvanceActive && activeRecord.stage === 'Booked' && (
+                        <span className="text-[11px] text-amber-200">Confirm deposit and actual unit before dispatch.</span>
                       )}
                     </div>
 
@@ -471,15 +488,13 @@ export const LiveCrmSection: React.FC<LiveCrmSectionProps> = ({
                 ) : (
                   /* Customer / User Controls: Approve Quote or Send Message to Dispatch */
                   <div className="space-y-3 pt-2 border-t border-white/10">
-                    {activeRecord.stage === 'Quoted' || activeRecord.stage === 'New Lead' ? (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStage(activeRecord.id, 'Booked')}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#0047FF] hover:bg-[#195EFF] text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Approve Rate &amp; Book Truck Now</span>
-                      </button>
+                    {activeRecord.stage === 'Quoted' ? (
+                      <div className="space-y-2 rounded-lg border border-cyan-300/20 bg-cyan-400/5 p-3">
+                        <p className="text-xs leading-relaxed text-slate-200">A quote is not booked until a dock window is reserved and Northline confirms the approved deposit is paid.</p>
+                        <button type="button" onClick={onOpenAiOps} className="w-full rounded-lg bg-[#0047FF] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#195EFF]">Open AI Operations</button>
+                      </div>
+                    ) : activeRecord.stage === 'New Lead' ? (
+                      <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-xs text-slate-300">This lead still needs a planning quote and Northline review before any booking can be confirmed.</div>
                     ) : (
                       <div className="text-xs text-emerald-300 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />

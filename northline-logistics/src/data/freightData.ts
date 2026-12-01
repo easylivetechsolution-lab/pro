@@ -106,6 +106,8 @@ export interface CrmRecord {
   accountName: string;
   contactPerson: string;
   contactEmail: string;
+  contactPhone?: string;
+  pickupDate?: string;
   lane: string;
   equipment: string;
   estimatedValue: number;

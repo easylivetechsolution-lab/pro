@@ -23,6 +23,15 @@ export interface SiteOperationalContent {
 
 export interface AppointmentBooking {
   id: string;
+  relatedCrmId?: string;
+  equipmentRecommendation?: {
+    fleetVehicleId: string;
+    model: string;
+    reason: string;
+    source: 'Fleet catalogue';
+    confirmationRequired: true;
+    createdAt: string;
+  };
   hubId: string;
   hubName: string;
   customerName: string;
@@ -41,6 +50,20 @@ export interface AppointmentBooking {
   createdAt: string;
 }
 
+export interface PaymentCheckout {
+  id: string;
+  crmLeadId: string;
+  appointmentId: string;
+  approvedTotalCents: number;
+  depositCents: number;
+  currency: 'usd';
+  stripeSessionId: string;
+  checkoutUrl: string;
+  status: 'Checkout Open' | 'Paid' | 'Expired' | 'Failed';
+  createdAt: string;
+  paidAt?: string;
+}
+
 export interface EmailLogEntry {
   id: string;
   toEmail: string;
@@ -48,6 +71,8 @@ export interface EmailLogEntry {
   subject: string;
   body: string;
   category:
+    | 'Quote Acknowledgement'
+    | 'Account Application'
     | 'Booking Confirmation'
     | 'Quote Follow-Up'
     | 'Abandoned Recovery'
@@ -55,7 +80,24 @@ export interface EmailLogEntry {
     | 'Dispatch Update';
   status: 'Sent' | 'Queued';
   relatedCrmId?: string;
+  relatedAppointmentId?: string;
   createdAt: string;
+  sentAt?: string;
+  providerMessageId?: string;
+  deliveryError?: string;
+}
+
+export interface SmsLogEntry {
+  id: string;
+  crmLeadId: string;
+  toNumber: string;
+  body: string;
+  category: 'Quote Update' | 'Dock Reservation' | 'Load Status';
+  status: 'Queued' | 'Sending' | 'Accepted' | 'Delivered' | 'Failed' | 'Blocked';
+  createdAt: string;
+  sentAt?: string;
+  providerMessageId?: string;
+  deliveryError?: string;
 }
 
 export interface TeamNotification {
@@ -88,6 +130,14 @@ export interface BiReportResult {
   headline: string;
   executiveSummary: string;
   conversionRatePct: number;
+  visitorEventCounts?: {
+    pageViews: number;
+    quoteStarts: number;
+    quotesSubmitted: number;
+    dockSlotsReserved: number;
+    accountRequests: number;
+    documentsAnalyzed: number;
+  };
   topInterests: Array<{ topic: string; count: number }>;
   laneDemand: Array<{ lane: string; enquiries: number; avgRateUsd: number }>;
   topOpportunities: string[];
@@ -115,6 +165,26 @@ export interface QuoteCalculation {
   availableSlotsToday: string[];
 }
 
+export interface ShippingDocumentAnalysis {
+  documentType: string;
+  shipperName: string;
+  consigneeName: string;
+  pickupLocation: string;
+  destinationLocation: string;
+  cargoDescription: string;
+  weightLbs: number;
+  palletCount: number;
+  requestedPickupDate: string;
+  equipmentRequirement: string;
+  bolNumber: string;
+  poNumber: string;
+  temperatureRequirement: string;
+  hazmatClass: string;
+  missingFields: string[];
+  complianceFlags: string[];
+  confidenceScore: number;
+}
+
 export interface LeadMetadata {
   crmId: string;
   leadScore: number;
@@ -124,13 +194,24 @@ export interface LeadMetadata {
   qualifiedBy: 'AI Assistant' | 'Web Form' | 'Staff';
   recoveryCount: number;
   lastFollowUpAt?: string;
+  /** ISO timestamp that anchors the 2-hour / 24-hour / 3-day recovery sequence. */
+  recoveryStartedAt?: string;
+  /** ISO timestamp when the next recovery draft becomes eligible. */
+  nextRecoveryAt?: string;
+  smsTransactionalOptIn?: boolean;
+  smsConsentAt?: string;
+  smsConsentVersion?: string;
+  smsOptedOutAt?: string;
 }
 
 export interface AiOpsStateSnapshot {
   crmRecords: CrmRecord[];
   leadMeta: Record<string, LeadMetadata>;
   appointments: AppointmentBooking[];
+  payments: PaymentCheckout[];
   emails: EmailLogEntry[];
+  smsMessages: SmsLogEntry[];
+  pendingSmsProviderStatuses?: Record<string, { status: 'Delivered' | 'Failed'; sentAt?: string; deliveryError?: string }>;
   notifications: TeamNotification[];
   visitorEvents: VisitorEvent[];
   policy: AiPolicyConfig;

@@ -18,7 +18,9 @@ import { CareersAndWhyUsSection } from './components/CareersAndWhyUsSection';
 import { FooterSection } from './components/FooterSection';
 import { AiConciergeDrawer } from './components/AiConciergeDrawer';
 import { AiOperationsCenter } from './components/AiOperationsCenter';
+import { StaffAccessBoundary } from './components/StaffAccessBoundary';
 import type { AiOpsStateSnapshot } from './data/aiOpsTypes';
+import { northlineApiFetch } from './lib/northlineApi';
 import {
   CrmRecord,
   CrmStage,
@@ -32,7 +34,6 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CRM_STORAGE_KEY = 'northline_live_crm_v1';
 const REF_STORAGE_KEY = 'northline_referrals_v1';
 
 const VALID_PAGES: PageId[] = [
@@ -59,7 +60,9 @@ const INITIAL_OPS_SNAPSHOT: AiOpsStateSnapshot = {
   crmRecords: INITIAL_CRM_RECORDS,
   leadMeta: {},
   appointments: [],
+  payments: [],
   emails: [],
+  smsMessages: [],
   notifications: [],
   visitorEvents: [],
   policy: {
@@ -101,18 +104,14 @@ export default function App() {
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [opsState, setOpsState] = useState<AiOpsStateSnapshot>(INITIAL_OPS_SNAPSHOT);
+  const [staffAuthChecking, setStaffAuthChecking] = useState(true);
+  const [staffAuthenticated, setStaffAuthenticated] = useState(false);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const [aiPrefillPrompt, setAiPrefillPrompt] = useState<string | null>(null);
   const lastTrackedKeyRef = useRef<string>('');
 
-  const [crmRecords, setCrmRecords] = useState<CrmRecord[]>(() => {
-    try {
-      const saved = localStorage.getItem(CRM_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as CrmRecord[]) : INITIAL_CRM_RECORDS;
-    } catch {
-      return INITIAL_CRM_RECORDS;
-    }
-  });
+  const [crmRecords, setCrmRecords] = useState<CrmRecord[]>(INITIAL_CRM_RECORDS);
+  const [crmActionError, setCrmActionError] = useState<string | null>(null);
 
   const [referrals, setReferrals] = useState<ReferralEntry[]>(() => {
     try {
@@ -125,15 +124,32 @@ export default function App() {
 
   const syncOpsSnapshot = useCallback((snapshot: AiOpsStateSnapshot) => {
     setOpsState(snapshot);
-    if (Array.isArray(snapshot.crmRecords) && snapshot.crmRecords.length > 0) {
-      setCrmRecords(snapshot.crmRecords);
-    }
+    if (Array.isArray(snapshot.crmRecords)) setCrmRecords(snapshot.crmRecords);
   }, []);
 
-  // Load persisted AI Ops & CRM state from Express backend on startup
   useEffect(() => {
     let mounted = true;
-    fetch('/api/ops/state')
+    northlineApiFetch('/auth/session')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { authenticated?: boolean } | null) => {
+        if (mounted) setStaffAuthenticated(data?.authenticated === true);
+      })
+      .catch(() => {
+        if (mounted) setStaffAuthenticated(false);
+      })
+      .finally(() => {
+        if (mounted) setStaffAuthChecking(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Load operational CRM and dispatch data only into an authenticated staff session.
+  useEffect(() => {
+    if (!staffAuthenticated || (activePage !== 'crm' && activePage !== 'ai-ops')) return;
+    let mounted = true;
+    northlineApiFetch('/ops/state')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: AiOpsStateSnapshot | null) => {
         if (mounted && data) {
@@ -146,15 +162,7 @@ export default function App() {
     return () => {
       mounted = false;
     };
-  }, [syncOpsSnapshot]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(crmRecords));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [crmRecords]);
+  }, [activePage, staffAuthenticated, syncOpsSnapshot]);
 
   useEffect(() => {
     try {
@@ -184,6 +192,24 @@ export default function App() {
     const stage = stageRef.current;
     const track = trackRef.current;
     if (!stage || !track) return;
+
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      const updateMobileProgress = () => {
+        const stageTop = window.scrollY + stage.getBoundingClientRect().top;
+        const scrollRange = Math.max(stage.scrollHeight - window.innerHeight, 1);
+        const progress = Math.min(1, Math.max(0, (window.scrollY - stageTop) / scrollRange));
+        scrollProgressRef.current = progress;
+        setScrollProgress(progress);
+      };
+
+      updateMobileProgress();
+      window.addEventListener('scroll', updateMobileProgress, { passive: true });
+      window.addEventListener('resize', updateMobileProgress);
+      return () => {
+        window.removeEventListener('scroll', updateMobileProgress);
+        window.removeEventListener('resize', updateMobileProgress);
+      };
+    }
 
     const syncStageHeight = () => {
       const maxX = Math.max(track.scrollWidth - window.innerWidth, window.innerWidth);
@@ -270,7 +296,7 @@ export default function App() {
     };
     const interestPage = activePage === 'home' ? chapter?.pageId ?? 'home' : activePage;
 
-    fetch('/api/analytics/track', {
+    northlineApiFetch('/analytics/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -370,10 +396,9 @@ export default function App() {
   );
 
   const handleAddCrmRecord = useCallback(
-    (record: CrmRecord) => {
-      setCrmRecords((prev) => [record, ...prev]);
+    async (record: CrmRecord) => {
       const parts = record.lane.split('→').map((s) => s.trim());
-      fetch('/api/crm', {
+      const response = await northlineApiFetch('/crm', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -381,6 +406,8 @@ export default function App() {
           accountName: record.accountName,
           contactPerson: record.contactPerson,
           contactEmail: record.contactEmail,
+          contactPhone: record.contactPhone,
+          pickupDate: record.pickupDate,
           pickupLocation: parts[0] || record.lane,
           destinationLocation: parts[1] || 'Los Angeles, CA',
           equipment: record.equipment,
@@ -389,43 +416,36 @@ export default function App() {
           stage: record.stage,
           notes: record.notes,
         }),
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: { snapshot?: AiOpsStateSnapshot } | null) => {
-          if (d?.snapshot) syncOpsSnapshot(d.snapshot);
-        })
-        .catch(() => {});
+      });
+      const data = (await response.json()) as { snapshot?: AiOpsStateSnapshot; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Unable to save this quote request to the CRM.');
+      if (data.snapshot) syncOpsSnapshot(data.snapshot);
     },
     [syncOpsSnapshot]
   );
 
+  const handleStaffSignOut = useCallback(() => {
+    void northlineApiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
+    setStaffAuthenticated(false);
+    setOpsState(INITIAL_OPS_SNAPSHOT);
+    setCrmRecords(INITIAL_CRM_RECORDS);
+  }, []);
+
   const handleUpdateCrmStage = useCallback(
-    (id: string, nextStage: CrmStage) => {
-      setCrmRecords((prev) =>
-        prev.map((rec) =>
-          rec.id === id
-            ? {
-                ...rec,
-                stage: nextStage,
-                unitAssigned:
-                  nextStage === 'Booked' && rec.unitAssigned === 'Pending Assignment'
-                    ? 'Unit #T-512 (Assigned)'
-                    : rec.unitAssigned,
-                updatedAt: 'Updated just now',
-              }
-            : rec
-        )
-      );
-      fetch(`/api/crm/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: nextStage }),
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: { snapshot?: AiOpsStateSnapshot } | null) => {
-          if (d?.snapshot) syncOpsSnapshot(d.snapshot);
-        })
-        .catch(() => {});
+    async (id: string, nextStage: CrmStage) => {
+      setCrmActionError(null);
+      try {
+        const response = await northlineApiFetch(`/crm/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: nextStage }),
+        });
+        const data = await response.json() as { snapshot?: AiOpsStateSnapshot; error?: string };
+        if (!response.ok) throw new Error(data.error || 'That stage change is not allowed yet.');
+        if (data.snapshot) syncOpsSnapshot(data.snapshot);
+      } catch (error) {
+        setCrmActionError(error instanceof Error ? error.message : 'Could not update the CRM stage.');
+      }
     },
     [syncOpsSnapshot]
   );
@@ -444,7 +464,7 @@ export default function App() {
             : rec
         )
       );
-      fetch(`/api/crm/${encodeURIComponent(id)}`, {
+      northlineApiFetch(`/crm/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes, unitAssigned }),
@@ -540,9 +560,9 @@ export default function App() {
                 <HomeOverviewChapters
                   scrollProgress={scrollProgress}
                   activeChapterIndex={activeChapterIndex}
-                  crmRecords={crmRecords}
-                  referrals={referrals}
-                  opsState={opsState}
+                  crmRecords={INITIAL_CRM_RECORDS}
+                  referrals={INITIAL_REFERRALS}
+                  opsState={INITIAL_OPS_SNAPSHOT}
                   onOpenPage={navigateToPage}
                   onQuickTrack={handleQuickTrack}
                   onOpenAiAssistant={handleOpenAiAssistant}
@@ -571,28 +591,42 @@ export default function App() {
               <TrackingSection externalTrackingId={externalTrackingId} />
             )}
             {activePage === 'crm' && (
-              <LiveCrmSection
-                records={crmRecords}
-                leadMeta={opsState.leadMeta}
-                onAddRecord={handleAddCrmRecord}
-                onUpdateStage={handleUpdateCrmStage}
-                onUpdateNotes={handleUpdateCrmNotes}
-                onSimulateLiveTick={handleSimulateLiveTick}
-                onOpenAiOps={() => navigateToPage('ai-ops')}
-              />
+              <StaffAccessBoundary
+                checking={staffAuthChecking}
+                authenticated={staffAuthenticated}
+                onAuthenticated={() => setStaffAuthenticated(true)}
+                onSignOut={handleStaffSignOut}
+              >
+                {crmActionError && <p role="alert" className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{crmActionError}</p>}
+                <LiveCrmSection
+                  records={crmRecords}
+                  leadMeta={opsState.leadMeta}
+                  payments={opsState.payments}
+                  onAddRecord={handleAddCrmRecord}
+                  onUpdateStage={handleUpdateCrmStage}
+                  onUpdateNotes={handleUpdateCrmNotes}
+                  onSimulateLiveTick={handleSimulateLiveTick}
+                  onOpenAiOps={() => navigateToPage('ai-ops')}
+                />
+              </StaffAccessBoundary>
             )}
             {activePage === 'ai-ops' && (
-              <AiOperationsCenter
-                opsState={opsState}
-                onSyncSnapshot={syncOpsSnapshot}
-                onAskAiWithPrompt={handleOpenAiAssistant}
-                onUpdateCrmStage={handleUpdateCrmStage}
-              />
+              <StaffAccessBoundary
+                checking={staffAuthChecking}
+                authenticated={staffAuthenticated}
+                onAuthenticated={() => setStaffAuthenticated(true)}
+                onSignOut={handleStaffSignOut}
+              >
+                <AiOperationsCenter
+                  opsState={opsState}
+                  onSyncSnapshot={syncOpsSnapshot}
+                  onAskAiWithPrompt={handleOpenAiAssistant}
+                />
+              </StaffAccessBoundary>
             )}
             {activePage === 'quote' && (
               <QuoteAndAccountsSection
                 preselectedEquipment={preselectedEquipment}
-                onQuoteCreated={handleAddCrmRecord}
               />
             )}
             {activePage === 'referrals' && (

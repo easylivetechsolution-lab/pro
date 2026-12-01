@@ -277,7 +277,7 @@
 .ff-frame-reticle {
   position: relative;
   border-radius: 1.25rem;
-  background: linear-gradient(180deg, rgba(16, 36, 72, 0.38) 0%, rgba(10, 23, 48, 0.24) 100%);
+  background: linear-gradient(180deg, rgba(10, 23, 48, 0.56) 0%, rgba(5, 14, 32, 0.44) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow:
@@ -288,7 +288,7 @@
 /* Top-Lit Smoked Frosted Glass Panel */
 .ff-glass-panel {
   border-radius: 1.25rem;
-  background: linear-gradient(180deg, rgba(16, 36, 72, 0.4) 0%, rgba(10, 23, 48, 0.24) 100%);
+  background: linear-gradient(180deg, rgba(10, 23, 48, 0.58) 0%, rgba(5, 14, 32, 0.44) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow:
@@ -299,7 +299,7 @@
 /* Edge-Lit Vertical Pillar Module */
 .ff-pillar-card {
   border-radius: 1rem;
-  background: linear-gradient(180deg, rgba(16, 38, 76, 0.44) 0%, rgba(10, 24, 50, 0.24) 100%);
+  background: linear-gradient(180deg, rgba(10, 24, 50, 0.6) 0%, rgba(5, 14, 32, 0.46) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow:
@@ -320,7 +320,7 @@
   border-radius: 1.15rem;
   background:
     radial-gradient(circle at 0% 0%, rgba(0, 140, 255, 0.2), transparent 55%),
-    linear-gradient(180deg, rgba(16, 36, 72, 0.44) 0%, rgba(10, 23, 48, 0.26) 100%);
+    linear-gradient(180deg, rgba(10, 23, 48, 0.62) 0%, rgba(5, 14, 32, 0.48) 100%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow:
@@ -358,6 +358,46 @@
 
 .ff-section-rails::after {
   right: 0;
+}
+
+/* Add a subtle navy tint to each homepage chapter behind its content. */
+#northline-root #scroll-story-root #horizontal-track > section {
+  isolation: isolate;
+}
+
+#northline-root #scroll-story-root #horizontal-track > section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(3, 8, 20, 0.48);
+  pointer-events: none;
+}
+
+#northline-root #scroll-story-root #horizontal-track > section#home::before {
+  background: rgba(3, 8, 20, 0.62);
+}
+
+#northline-root #scroll-story-root #horizontal-track > section#about::before {
+  background: rgba(3, 8, 20, 0.62);
+}
+
+/* Keep the 2nd, 3rd, and final homepage sections open against the darkened scene. */
+#northline-root #scroll-story-root #horizontal-track > section:nth-child(2) .ff-frame-reticle,
+#northline-root #scroll-story-root #horizontal-track > section:nth-child(3) .ff-glass-panel,
+#northline-root #scroll-story-root #horizontal-track > section:last-child .ff-frame-reticle {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Keep the CRM dashboard readable against its detailed control-centre scene. */
+#northline-root #home-crm .ff-spotlight-card,
+#northline-root #home-crm .ff-glass-panel {
+  background: rgba(3, 8, 20, 0.96) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 /* Suppress horizontal-panel internal scrollbars so no vertical bar shows between chapters */
@@ -565,13 +605,25 @@
 }
 
 .ff-stagger-item {
-  opacity: 0.72;
+  opacity: 0.9;
   transform: translate3d(0, 14px, 0);
   transition:
     opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 220ms ease,
     border-color 220ms ease;
+}
+
+/* Keep supporting copy readable over the scene and translucent panels. */
+.ff-section-rails p.text-slate-400,
+.ff-section-rails span.text-slate-400,
+.ff-section-rails div.text-slate-400,
+.ff-section-rails label.text-slate-400,
+.dedicated-page-shell p.text-slate-400,
+.dedicated-page-shell span.text-slate-400,
+.dedicated-page-shell div.text-slate-400,
+.dedicated-page-shell label.text-slate-400 {
+  color: #cbd5e1;
 }
 
 .is-live-active .ff-stagger-item {
@@ -617,5 +669,62 @@
   .nl-panel-pop,
   .nl-progress-shimmer {
     animation: none !important;
+  }
+}
+
+/* On phones, flow the homepage vertically so every section remains reachable. */
+@media (max-width: 767px) {
+  #northline-root #scroll-story-root > div {
+    height: auto !important;
+  }
+
+  #northline-root #scroll-story-root .sticky {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #northline-root #horizontal-track {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  #northline-root #horizontal-track > section {
+    box-sizing: border-box;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100svh;
+    flex: none !important;
+    overflow: visible !important;
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  #northline-root #horizontal-track > section#home {
+    justify-content: flex-start;
+  }
+
+  #northline-root #horizontal-track > section#home > .absolute.inset-0 {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+
+  #northline-root #horizontal-track > section#home > .relative.z-10 {
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  #northline-root #horizontal-track > section#home .hero-enter-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  #northline-root #scroll-story-root .ff-section-rails {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
   }
 }

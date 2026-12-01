@@ -51,7 +51,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onOpenRoutes }) => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-6 border-t border-white/15">
             {COMPANY_STATS.map((stat) => (
               <div key={stat.label}>
-                <div className="font-mono-tabular text-2xl sm:text-3xl font-bold text-cyan-400">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-cyan-400 whitespace-nowrap">
                   {stat.value}
                 </div>
                 <div className="text-xs font-semibold text-white mt-0.5">{stat.label}</div>

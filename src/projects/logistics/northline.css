@@ -319,6 +319,39 @@
     0 18px 38px -12px rgba(0, 12, 36, 0.45);
 }
 
+/* Darken the actual Northline homepage backdrop and panels in the host app. */
+#northline-root #scroll-story-root #horizontal-track > section {
+  isolation: isolate;
+}
+
+#northline-root #scroll-story-root #horizontal-track > section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(3, 8, 20, 0.48);
+  pointer-events: none;
+}
+
+#northline-root #scroll-story-root #horizontal-track > section#home::before {
+  background: rgba(3, 8, 20, 0.62);
+}
+
+#northline-root #scroll-story-root #horizontal-track > section#about::before {
+  background: rgba(3, 8, 20, 0.62);
+}
+
+/* Keep the 2nd, 3rd, and final homepage sections open against the darkened scene. */
+#northline-root #scroll-story-root #horizontal-track > section:nth-child(2) .ff-frame-reticle,
+#northline-root #scroll-story-root #horizontal-track > section:nth-child(3) .ff-glass-panel,
+#northline-root #scroll-story-root #horizontal-track > section:last-child .ff-frame-reticle {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+
 /* Architectural Left & Right Vertical Section Rails (86% container height) */
 .ff-section-rails {
   position: relative;
@@ -608,5 +641,62 @@
   .nl-panel-pop,
   .nl-progress-shimmer {
     animation: none !important;
+  }
+}
+
+/* On phones, flow the homepage vertically so every section remains reachable. */
+@media (max-width: 767px) {
+  #northline-root #scroll-story-root > div {
+    height: auto !important;
+  }
+
+  #northline-root #scroll-story-root .sticky {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #northline-root #horizontal-track {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  #northline-root #horizontal-track > section {
+    box-sizing: border-box;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100svh;
+    flex: none !important;
+    overflow: visible !important;
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  #northline-root #horizontal-track > section#home {
+    justify-content: flex-start;
+  }
+
+  #northline-root #horizontal-track > section#home > .absolute.inset-0 {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+
+  #northline-root #horizontal-track > section#home > .relative.z-10 {
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  #northline-root #horizontal-track > section#home .hero-enter-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  #northline-root #scroll-story-root .ff-section-rails {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
   }
 }

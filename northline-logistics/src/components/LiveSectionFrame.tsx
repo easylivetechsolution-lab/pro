@@ -194,7 +194,11 @@ export const DedicatedPageShell: React.FC<DedicatedPageShellProps> = ({
   }, [pageKey]);
 
   return (
-    <div className="relative z-10 min-h-screen w-full pt-20 pb-16 px-4 sm:px-6 lg:px-10 bg-[#020817]/30">
+    <div
+      className={`dedicated-page-shell relative z-10 min-h-screen w-full pt-20 pb-16 px-4 sm:px-6 lg:px-10 ${
+        pageKey === 'contact' ? 'bg-[#020817]/68' : 'bg-[#020817]/48'
+      }`}
+    >
       <div ref={containerRef} className="max-w-7xl mx-auto w-full space-y-5">
         <div
           ref={hairlineRef}

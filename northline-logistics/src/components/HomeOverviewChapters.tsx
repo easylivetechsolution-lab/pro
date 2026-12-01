@@ -113,10 +113,10 @@ export const HomeOverviewChapters: React.FC<HomeOverviewChaptersProps> = ({
                   key={stat.label}
                   className={`ff-stagger-item ff-stagger-d${idx + 1} space-y-1`}
                 >
-                  <div className="font-mono-tabular text-3xl sm:text-4xl font-bold text-cyan-400 leading-none">
+                  <div className="font-display text-[clamp(1.75rem,4vw,2.5rem)] font-bold text-cyan-400 leading-none whitespace-nowrap">
                     {stat.value}
                   </div>
-                  <div className="text-xs sm:text-sm font-medium text-slate-200">{stat.label}</div>
+                  <div className="font-sans text-xs sm:text-sm font-medium text-slate-200">{stat.label}</div>
                 </div>
               ))}
             </div>

@@ -14,6 +14,7 @@ import type {
   QuoteCalculation,
 } from '../data/aiOpsTypes';
 import type { PageId } from '../data/freightData';
+import { northlineApiFetch } from '../lib/northlineApi';
 
 interface AiConciergeDrawerProps {
   isOpen: boolean;
@@ -122,7 +123,7 @@ export const AiConciergeDrawer: React.FC<AiConciergeDrawerProps> = ({
     setIsSending(true);
 
     try {
-      const res = await fetch('/api/ai/chat', {
+      const res = await northlineApiFetch('/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
