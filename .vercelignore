@@ -1,8 +1,19 @@
-# Keep local build output, dependency trees, and AI Studio working files out of deployments.
+# Preserve the existing exclusions for repository and local development files.
+.git/
+.vercel/
+node_modules/
+dist/
+coverage/
+**/coverage/
+.DS_Store
+.aether-clean-download/
+northline-logistics/.aistudio/
+northline-logistics/.data/
+
+# Keep nested app build output, dependencies, and AI Studio working files out too.
 **/node_modules/
 **/dist/
 **/.aistudio/
-.aether-clean-download/
 the-happiness-tribe/public/assets/aistudio/
 
 # Local credentials are supplied through Vercel project environment variables.
