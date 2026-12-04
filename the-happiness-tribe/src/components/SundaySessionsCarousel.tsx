@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TribeImage } from './TribeImage.tsx';
-import { ChevronLeft, ChevronRight, Clock, ExternalLink, Play, Pause, CheckCircle2 } from 'lucide-react-tribe';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, ExternalLink, Play, CheckCircle2, Video } from 'lucide-react-tribe';
 import { AnimatePresence, motion } from 'motion/react';
 import type { SundaySession } from '../types/tribe.ts';
 import { tribeImage } from './tribeImage.ts';
@@ -8,30 +8,33 @@ import { tribeImage } from './tribeImage.ts';
 interface SundaySessionsCarouselProps {
   sessions: SundaySession[];
   onAskLiveQuestion?: () => void;
+  onOpenSession?: (session: SundaySession) => void;
 }
 
 export function SundaySessionsCarousel({
   sessions,
   onAskLiveQuestion,
+  onOpenSession,
 }: SundaySessionsCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isVideoActive, setIsVideoActive] = useState(false);
-  const [activeChapterTime, setActiveChapterTime] = useState('00:00');
 
   if (!sessions.length) return null;
 
   const current = sessions[activeIndex] ?? sessions[0];
+  const hasRecording = /^[\w-]{11}$/.test(current.youtube_id?.trim() ?? '') || /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(current.video_url?.trim() ?? '') || (() => {
+    try {
+      const url = new URL(current.video_url);
+      const id = url.hostname === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/)?.[1];
+      return Boolean(id && /^[\w-]{11}$/.test(id));
+    } catch { return false; }
+  })();
 
   const goNext = () => {
-    setIsVideoActive(false);
     setActiveIndex((prev) => (prev + 1) % sessions.length);
-    setActiveChapterTime('00:00');
   };
 
   const goPrev = () => {
-    setIsVideoActive(false);
     setActiveIndex((prev) => (prev - 1 + sessions.length) % sessions.length);
-    setActiveChapterTime('00:00');
   };
 
   return (
@@ -39,12 +42,14 @@ export function SundaySessionsCarousel({
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-blue-700">
+            <p className="htp-eyebrow inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-blue-700">
+              <Video size={15} aria-hidden="true" />
               Weekly Video Recordings
             </p>
-            <h2 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-              Sunday Sessions
-            </h2>
+            <div className="htp-title-row htp-session-heading">
+              <span className="htp-icon-circle is-blue" aria-hidden="true"><Video size={22} /></span>
+              <h2 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Sunday Sessions</h2>
+            </div>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Catch up on key takeaways from our weekly community gatherings with chapter markers
               and guided reflections.
@@ -91,16 +96,15 @@ export function SundaySessionsCarousel({
                   src={tribeImage(current.thumbnail_url)}
                   alt={current.title}
                   referrerPolicy="no-referrer"
-                  className={`h-full w-full object-cover transition-opacity duration-300 ${
-                    isVideoActive ? 'opacity-45' : 'opacity-90'
-                  }`}
+                  className="h-full w-full object-cover opacity-90"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
 
                 {/* Interactive Playback Overlay */}
                 <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-medium text-amber-300 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-amber-300 tabular-nums">
+                      <CalendarDays size={13} aria-hidden="true" />
                       {current.session_date} · {current.duration_label}
                     </span>
                     <a
@@ -114,57 +118,17 @@ export function SundaySessionsCarousel({
                     </a>
                   </div>
 
-                  {isVideoActive ? (
-                    <div className="ht-sunday-player-overlay my-auto rounded-xl border border-white/20 bg-slate-900/90 p-5 text-white backdrop-blur-md">
-                      <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <p className="text-xs font-medium text-amber-300">
-                            Playing Chapter · {activeChapterTime}
-                          </p>
-                          <p className="mt-1 font-serif text-lg font-medium">{current.title}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setIsVideoActive(false)}
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500 text-slate-950 hover:bg-amber-400"
-                          aria-label="Pause video preview"
-                        >
-                          <Pause className="h-5 w-5 fill-current" />
-                        </button>
-                      </div>
-                      <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                        “{current.summary}”
-                      </p>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {current.chapters.map((ch) => (
-                          <button
-                            key={ch.time}
-                            type="button"
-                            onClick={() => setActiveChapterTime(ch.time)}
-                            className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-                              activeChapterTime === ch.time
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-white/10 text-slate-200 hover:bg-white/20'
-                            }`}
-                          >
-                            {ch.time} {ch.title}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="my-auto flex flex-col items-start">
-                      <button
-                        type="button"
-                        onClick={() => setIsVideoActive(true)}
-                        className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition-transform duration-150 hover:scale-[1.02]"
-                      >
-                        <Play className="h-4 w-4 fill-blue-700 text-blue-700" />
-                        Play Session Preview
-                      </button>
-                    </div>
-                  )}
-
+                  <div className="my-auto flex flex-col items-start">
+                    <button
+                      type="button"
+                      disabled={!hasRecording || !onOpenSession}
+                      onClick={() => onOpenSession?.(current)}
+                      className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition-transform duration-150 hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-90"
+                    >
+                      <Play className="h-4 w-4 fill-blue-700 text-blue-700" />
+                      {hasRecording ? 'Play Session Recording' : 'Recording not added yet'}
+                    </button>
+                  </div>
                   <div className="text-xs text-slate-200">
                     Hosted by {current.host_name}
                     {current.guest_name ? ` with ${current.guest_name}` : ''}
@@ -179,15 +143,17 @@ export function SundaySessionsCarousel({
                     Hosted by {current.host_name}
                     {current.guest_name ? ` · Guest: ${current.guest_name}` : ''}
                   </p>
-                  <h3 className="mt-2 font-serif text-2xl font-semibold text-slate-950">
-                    {current.title}
-                  </h3>
+                  <div className="htp-episode-title-row htp-session-title">
+                    <span className="htp-icon-circle is-gold" aria-hidden="true"><Video size={20} /></span>
+                    <h3 className="mt-2 font-serif text-2xl font-semibold text-slate-950">{current.title}</h3>
+                  </div>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">
                     {current.summary}
                   </p>
 
                   <div className="mt-6 border-t border-slate-200 pt-5">
-                    <p className="text-xs font-semibold tracking-wide text-slate-700">
+                    <p className="htp-subheading text-xs font-semibold tracking-wide text-slate-700">
+                      <span className="htp-mini-icon" aria-hidden="true"><CheckCircle2 size={14} /></span>
                       Key Takeaways
                     </p>
                     <ul className="mt-3 space-y-2.5">
@@ -230,9 +196,7 @@ export function SundaySessionsCarousel({
                 key={session.id}
                 type="button"
                 onClick={() => {
-                  setIsVideoActive(false);
                   setActiveIndex(idx);
-                  setActiveChapterTime('00:00');
                 }}
                 className={`rounded-xl border p-4 text-left transition-colors ${
                   selected
@@ -240,7 +204,8 @@ export function SundaySessionsCarousel({
                     : 'border-slate-200/80 bg-white/60 hover:bg-white'
                 }`}
               >
-                <p className="font-mono text-xs text-slate-500 tabular-nums">
+                <p className="htp-meta-icon font-mono text-xs text-slate-500 tabular-nums">
+                  <span className="htp-mini-icon is-gold" aria-hidden="true"><CalendarDays size={13} /></span>
                   {session.session_date} · {session.duration_label}
                 </p>
                 <p className="mt-1 line-clamp-1 text-sm font-semibold text-slate-900">

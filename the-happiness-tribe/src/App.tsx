@@ -270,7 +270,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0A2540]">
+    <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip bg-white text-[#0A2540]">
       <Navbar
         activeRoute={route}
         onNavigate={handleNavigate}
@@ -282,7 +282,7 @@ export default function App() {
         }}
       />
 
-      <main className="flex-1">
+      <main className="min-w-0 w-full flex-1 overflow-x-clip">
         {route === 'home' && (
           <HomePageExact
             episodes={data.episodes}
@@ -339,6 +339,7 @@ export default function App() {
             <SundaySessionsCarousel
               sessions={data.sunday_sessions}
               onAskLiveQuestion={() => handleNavigate('events', 'live-qa')}
+              onOpenSession={setModalSession}
             />
             <PodcastHub
               episodes={data.episodes}

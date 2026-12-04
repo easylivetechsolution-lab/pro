@@ -1,14 +1,25 @@
-import { useState, type FormEvent } from 'react';
-import { TribeImage } from './TribeImage.tsx';
-import { Check, Phone, ShieldCheck, Youtube } from 'lucide-react-tribe';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Heart,
+  HeartPulse,
+  Leaf,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  UsersRound,
+  Youtube,
+} from 'lucide-react-tribe';
 import type { TeamMember } from '../types/tribe.ts';
 import { signDeiPledge } from '../services/tribeApi.ts';
-import { ContentPageHero } from './ContentPageHero.tsx';
-import { tribeImage } from './tribeImage.ts';
+import { TribeImage } from './TribeImage.tsx';
 import aboutPageImage from '../assets/images/happiness about.webp';
 import yoditPortrait from '../assets/images/Ms Yodit.jpg';
 import missKimPortrait from '../assets/images/Ms Kim.jpg';
 import rastafarPortrait from '../assets/images/Dr. RAStafa.jpg';
+import './IdentityAndTeam.css';
 
 interface IdentityAndTeamProps {
   teamMembers: TeamMember[];
@@ -18,49 +29,47 @@ interface IdentityAndTeamProps {
 
 const OFFERINGS = [
   {
-    num: '01',
     title: 'Positive Well-Being Workshops & Resources',
-    detail:
-      'Practical breathwork, emotional literacy guides, and downloadable reflection toolkits built for everyday schedules.',
+    detail: 'Practical sessions on emotional literacy, gratitude, and reflection tools made for everyday life.',
+    icon: HeartPulse,
   },
   {
-    num: '02',
     title: 'Acts of Kindness & Community Engagement',
-    detail:
-      'Member-led mutual aid, neighborhood warmth challenges, and shared celebrations that make compassion visible.',
+    detail: 'Member-led outreach, neighborhood kindness challenges, and shared celebrations that make compassion visible.',
+    icon: Heart,
   },
   {
-    num: '03',
-    title: 'Mental Health Support & Awareness Initiatives',
-    detail:
-      'Open, stigma-free discussions led alongside holistic practitioners to normalize asking for and offering support.',
+    title: 'Mental Health Support & Awareness',
+    detail: 'Open, stigma-free discussion circles that make it easier to ask for support and offer it to others.',
+    icon: MessageCircle,
   },
   {
-    num: '04',
     title: 'A Supportive & Inclusive Community',
-    detail:
-      'Global circles rooted in dignity, accessibility, and warm accountability across generations and cultures.',
+    detail: 'Gatherings centred on dignity, accessibility, and warm fellowship across generations and cultures.',
+    icon: UsersRound,
   },
   {
-    num: '05',
-    title: 'Ongoing Learning & Growth Opportunities',
-    detail:
-      'Sunday Sessions, fellowships, micro-grants, and guest speaking platforms amplifying community voices.',
+    title: 'Ongoing Learning & Growth',
+    detail: 'Sunday Sessions, fellowships, micro-grants, and guest platforms that amplify community voices.',
+    icon: BookOpen,
   },
 ];
 
 const DEI_PILLARS = [
   {
     title: 'Celebrating Diversity',
-    copy: 'We welcome members from all backgrounds, cultures, ages, abilities, and lived identities into a shared space of mutual respect.',
+    copy: 'We welcome and honor backgrounds, cultures, ages, abilities, and lived experiences in every shared space.',
+    icon: UsersRound,
   },
   {
     title: 'Ensuring Equity',
-    copy: 'We provide equal opportunities for participation—pairing sponsored speaking tiers with free community seats and accessible resources.',
+    copy: 'We make participation more accessible through sponsored opportunities, community seats, and practical resources.',
+    icon: Heart,
   },
   {
     title: 'Fostering Inclusion',
-    copy: 'We design calm, welcoming gatherings with clear community agreements, captions, and space for every voice to be heard.',
+    copy: 'We create welcoming gatherings with clear community agreements and space for every voice to be heard.',
+    icon: Leaf,
   },
 ];
 
@@ -70,20 +79,39 @@ const REAL_TEAM_PORTRAITS: Record<string, string> = {
   'dr. rastafar': rastafarPortrait,
 };
 
-export function IdentityAndTeam({
-  teamMembers,
-  deiPledgeCount,
-  onPledgeSigned,
-}: IdentityAndTeamProps) {
+export function IdentityAndTeam({ teamMembers, deiPledgeCount, onPledgeSigned }: IdentityAndTeamProps) {
+  const pageRef = useRef<HTMLDivElement | null>(null);
   const [pledgeName, setPledgeName] = useState('');
   const [pledgeEmail, setPledgeEmail] = useState('');
   const [pledgeCity, setPledgeCity] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [pledgeMessage, setPledgeMessage] = useState('');
   const [pledgeError, setPledgeError] = useState('');
+  const [expandedBioId, setExpandedBioId] = useState<string | null>(null);
 
-  const handlePledgeSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    const items = Array.from(page.querySelectorAll<HTMLElement>('[data-hta-reveal]'));
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((item) => item.classList.add('is-in'));
+      return;
+    }
+    page.classList.add('hta-js');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
+  const handlePledgeSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setPledgeError('');
     setPledgeMessage('');
     if (!pledgeName.trim() || !pledgeEmail.trim()) {
@@ -93,300 +121,199 @@ export function IdentityAndTeam({
 
     setSubmitting(true);
     try {
-      const res = await signDeiPledge({
+      const result = await signDeiPledge({
         full_name: pledgeName.trim(),
         email: pledgeEmail.trim(),
         city: pledgeCity.trim() || 'Global Tribe',
       });
-      onPledgeSigned(res.deiPledgeCount);
-      setPledgeMessage(res.message);
+      onPledgeSigned(result.deiPledgeCount);
+      setPledgeMessage(result.message);
       setPledgeName('');
       setPledgeEmail('');
       setPledgeCity('');
-    } catch (err) {
-      setPledgeError(err instanceof Error ? err.message : 'Unable to record pledge right now.');
+    } catch (error) {
+      setPledgeError(error instanceof Error ? error.message : 'Unable to record pledge right now.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="ht-subpage ht-about-page bg-white">
-      <ContentPageHero
-        kicker="About The Happiness Tribe"
-        title="Happiness grows when we grow together."
-        description="We bring people together around everyday well-being, meaningful connection, and kindness that reaches beyond the room."
-        image={aboutPageImage}
-        imageAlt="The Happiness Tribe community gathering"
-        imagePosition="center 42%"
-        actionLabel="Meet the team"
-        onAction={() => document.getElementById('team-directory')?.scrollIntoView({ behavior: 'smooth' })}
-      />
-      {/* Vision, Mission & What We Offer */}
-      <section className="ht-about-content border-b border-slate-200/80 bg-[#F4F8FF] py-12 sm:py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1466F5]">
-                About The Happiness Tribe
-              </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
-                Our Vision &amp; Threefold Mission
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                Founded in 2023, The Happiness Tribe is dedicated to spreading joy, fostering
-                well-being, and making the world a happier place, one smile at a time.
-              </p>
+    <div className="hta-page" ref={pageRef}>
+      <header className="hta-hero">
+        <div className="hta-hero-copy">
+          <span className="hta-eyebrow-pill">About The Happiness Tribe</span>
+          <h1>Happiness grows when <span>we grow together.</span></h1>
+          <p>
+            We bring people together around everyday well-being, meaningful connection, and kindness
+            that reaches beyond the room.
+          </p>
+          <a className="hta-button" href="#team-directory">
+            Meet the team <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <figure className="hta-hero-photo">
+          <div className="hta-hero-photo-frame">
+            <TribeImage
+              priority
+              src={aboutPageImage}
+              alt="Members of The Happiness Tribe gathered together"
+              className="hta-cover"
+            />
+          </div>
+          <figcaption>Growing together, every day.</figcaption>
+        </figure>
+      </header>
 
-              <div className="ht-about-vision mt-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-xs">
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Vision</p>
-                <p className="mt-2 text-base font-medium leading-relaxed text-[#0A2540]">
-                  “Our vision is to create a world where happiness is accessible to all, where
-                  well-being is a shared pursuit, and where kindness and positivity are the driving
-                  forces of our interactions.”
-                </p>
-              </div>
+      <section className="hta-section hta-story" aria-labelledby="hta-vision-title">
+        <div className="hta-section-heading" data-hta-reveal>
+          <p className="hta-eyebrow">Founded in 2023 · Gaborone &amp; Global Community</p>
+          <h2 id="hta-vision-title" className="hta-title">Our Vision &amp; Threefold Mission</h2>
+          <p className="hta-intro">
+            The Happiness Tribe is dedicated to spreading joy, fostering well-being, and making the
+            world a happier place, one smile at a time.
+          </p>
+        </div>
 
-              <div className="mt-6 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Our Threefold Mission
-                </p>
-                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
-                  <p className="text-sm leading-relaxed text-slate-700">
-                    <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">01.</span>
-                    Empower individuals with the tools and knowledge to nurture their own happiness
-                    and mental well-being.
-                  </p>
-                </div>
-                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
-                  <p className="text-sm leading-relaxed text-slate-700">
-                    <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">02.</span>
-                    Cultivate a culture of kindness, compassion, and giving back to our communities.
-                  </p>
-                </div>
-                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
-                  <p className="text-sm leading-relaxed text-slate-700">
-                    <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">03.</span>
-                    Raise awareness about the importance of mental health and provide a supportive
-                    platform for open discussions and resources.
-                  </p>
-                </div>
-              </div>
+        <div className="hta-story-grid">
+          <div className="hta-vision-column">
+            <blockquote className="hta-vision-card">
+              <span className="hta-card-label">Our vision</span>
+              <p>
+                A world where happiness is accessible to all, well-being is a shared pursuit, and
+                kindness and positivity guide the way we treat one another.
+              </p>
+            </blockquote>
+            <div className="hta-mission-list">
+              <h3>Our threefold mission</h3>
+              <article><span>01</span><p>Empower people with tools and knowledge to nurture happiness and mental well-being.</p></article>
+              <article><span>02</span><p>Cultivate kindness, compassion, and giving back in our communities.</p></article>
+              <article><span>03</span><p>Raise mental health awareness and provide a supportive platform for open discussion and resources.</p></article>
             </div>
+          </div>
 
-            <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                What We Offer
-              </p>
-              <div className="ht-about-offerings mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-                {OFFERINGS.map((item) => (
-                  <div key={item.num} className="flex flex-col gap-1.5 p-5 sm:flex-row sm:gap-6 sm:p-6">
-                    <span className="font-mono text-sm font-bold text-[#1466F5] tabular-nums">
-                      {item.num}
-                    </span>
-                    <div>
-                      <h3 className="text-base font-bold text-[#0A2540]">{item.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.detail}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <div className="hta-offerings">
+            <div className="hta-offerings-heading">
+              <div><p className="hta-eyebrow">How we make a difference</p><h3>What we offer</h3></div>
+              <span className="hta-offerings-mark" aria-hidden="true"><Heart size={20} /></span>
+            </div>
+            <div className="hta-offering-grid">
+              {OFFERINGS.map(({ title, detail, icon: Icon }, index) => (
+                <article className="hta-card hta-offering-card" data-hta-reveal key={title}>
+                  <span className={`hta-icon ${index % 2 ? 'is-gold' : 'is-blue'}`} aria-hidden="true">
+                    <Icon size={24} strokeWidth={1.8} />
+                  </span>
+                  <p className="hta-card-number">{String(index + 1).padStart(2, '0')}</p>
+                  <h4>{title}</h4>
+                  <p className="hta-card-copy">{detail}</p>
+                </article>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Team & Collaborators */}
-      <section id="team-directory" className="border-b border-slate-200/80 bg-white py-12 sm:py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#1466F5]">
-              Stewards &amp; Facilitators
-            </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
-              Team &amp; Collaborators
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Meet the facilitators, educators, and mental health voices guiding The Happiness
-              Tribe’s weekly gatherings and community initiatives.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {teamMembers.map((member) => (
-              <article
-                key={member.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-              >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-slate-100">
+      <section className="hta-team-section" id="team-directory" aria-labelledby="hta-team-title">
+        <div className="hta-section-heading" data-hta-reveal>
+          <p className="hta-eyebrow">Stewards &amp; facilitators</p>
+          <h2 id="hta-team-title" className="hta-title">Team &amp; Collaborators</h2>
+          <p className="hta-intro">
+            Meet the facilitators, educators, and mental health voices guiding our gatherings and
+            community initiatives.
+          </p>
+        </div>
+        <div className="hta-team-grid">
+          {teamMembers.map((member) => {
+            const expanded = expandedBioId === member.id;
+            return (
+              <article className="hta-card hta-person-card" data-hta-reveal key={member.id}>
+                <div className="hta-person-photo">
                   <TribeImage
-                    src={REAL_TEAM_PORTRAITS[member.name.trim().toLowerCase()] ?? tribeImage(member.avatar_url)}
-                    alt={`${member.name} — ${member.role}`}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-top"
+                    src={REAL_TEAM_PORTRAITS[member.name.trim().toLowerCase()] ?? member.avatar_url}
+                    alt={`${member.name}, ${member.role}`}
+                    className="hta-cover"
                   />
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="text-xs font-semibold text-[#1466F5]">{member.role}</p>
-                    <h3 className="mt-1 text-2xl font-bold text-[#0A2540]">{member.name}</h3>
-                    <p className="mt-2 text-xs font-medium text-slate-500">{member.contribution}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{member.bio}</p>
+                <div className="hta-person-body">
+                  <span className="hta-role-tag">{member.role}</span>
+                  <h3>{member.name}</h3>
+                  <p className="hta-person-focus">{member.contribution}</p>
+                  <div className={`hta-bio-fold${expanded ? ' is-open' : ''}`}>
+                    <p>{member.bio}</p>
+                    <p className="hta-skills">{member.specialties.join(' · ')}</p>
                   </div>
-                  <p className="mt-5 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                    {member.specialties.join(' · ')}
-                  </p>
+                  <button
+                    type="button"
+                    className="hta-button hta-button-navy"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedBioId(expanded ? null : member.id)}
+                  >
+                    {expanded ? 'Close bio' : 'Read bio'}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
                 </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="hta-dei-section" id="dei-hub" aria-labelledby="hta-dei-title">
+        <div className="hta-dei-copy">
+          <p className="hta-eyebrow">Our commitment to belonging</p>
+          <h2 id="hta-dei-title">Diversity, Equity &amp; Inclusion</h2>
+          <p className="hta-dei-intro">
+            Diversity, equity, and inclusion shape who speaks on our stage, how gatherings are
+            offered, and how every member is welcomed.
+          </p>
+          <div className="hta-dei-grid">
+            {DEI_PILLARS.map(({ title, copy, icon: Icon }, index) => (
+              <article className="hta-card hta-dei-card" data-hta-reveal key={title}>
+                <span className={`hta-dei-icon ${index === 1 ? 'is-gold' : 'is-blue'}`} aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
               </article>
             ))}
           </div>
         </div>
+
+        <aside className="hta-pledge-card">
+          <div className="hta-pledge-heading">
+            <span className="hta-pledge-shield"><ShieldCheck size={20} /></span>
+            <h3>Sign the Tribe Belonging Pledge</h3>
+          </div>
+          <p className="hta-pledge-count">{deiPledgeCount.toLocaleString()} community members have signed</p>
+          <p className="hta-pledge-copy">
+            Commit to practicing empathy, welcoming diverse perspectives, and keeping our shared
+            wellness spaces accessible to all.
+          </p>
+          <form onSubmit={handlePledgeSubmit} className="hta-form">
+            <label>Full name<input type="text" autoComplete="name" required value={pledgeName} onChange={(event) => setPledgeName(event.target.value)} placeholder="Your name" /></label>
+            <label>Email address<input type="email" autoComplete="email" required value={pledgeEmail} onChange={(event) => setPledgeEmail(event.target.value)} placeholder="you@example.com" /></label>
+            <label>City / region <span className="hta-optional">Optional</span><input type="text" autoComplete="address-level2" value={pledgeCity} onChange={(event) => setPledgeCity(event.target.value)} placeholder="e.g., Gaborone" /></label>
+            {pledgeError && <p className="hta-form-message is-error" role="alert">{pledgeError}</p>}
+            {pledgeMessage && <p className="hta-form-message is-success" role="status"><Check size={17} />{pledgeMessage}</p>}
+            <button type="submit" className="hta-button" disabled={submitting}>
+              {submitting ? 'Recording pledge…' : 'Add my name to the pledge'}
+              {!submitting && <ArrowRight size={16} aria-hidden="true" />}
+            </button>
+          </form>
+        </aside>
       </section>
 
-      {/* DEI Commitment Hub & Interactive Pledge */}
-      <section id="dei-hub" className="border-b border-slate-200/80 bg-[#F4F8FF] py-12 sm:py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1466F5]">
-                Our Commitment to DEI
-              </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
-                Diversity, Equity &amp; Inclusion
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                At The Happiness Tribe, diversity, equity, and inclusion are at the core of who we
-                are—shaping who speaks on our stage, how workshops are offered, and how every
-                member is welcomed.
-              </p>
-
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                {DEI_PILLARS.map((pillar) => (
-                  <div
-                    key={pillar.title}
-                    className="rounded-xl border border-slate-200 bg-white p-5"
-                  >
-                    <h3 className="text-sm font-bold text-[#0A2540]">{pillar.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{pillar.copy}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#0A2540]">
-                  <ShieldCheck className="h-4 w-4 text-[#1466F5]" />
-                  Sign the Tribe Belonging Pledge
-                </div>
-                <span className="font-mono text-xs text-slate-500 tabular-nums">
-                  {deiPledgeCount.toLocaleString()} signed
-                </span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                Commit to practicing empathy, welcoming diverse perspectives, and keeping our shared
-                wellness spaces accessible to all.
-              </p>
-
-              <form onSubmit={handlePledgeSubmit} className="mt-5 space-y-3">
-                <div>
-                  <label htmlFor="dei-name" className="block text-xs font-medium text-slate-700">
-                    Full Name
-                  </label>
-                  <input
-                    id="dei-name"
-                    type="text"
-                    required
-                    value={pledgeName}
-                    onChange={(e) => setPledgeName(e.target.value)}
-                    placeholder="Your name"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1466F5] focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="dei-email" className="block text-xs font-medium text-slate-700">
-                      Email Address
-                    </label>
-                    <input
-                      id="dei-email"
-                      type="email"
-                      required
-                      value={pledgeEmail}
-                      onChange={(e) => setPledgeEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1466F5] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="dei-city" className="block text-xs font-medium text-slate-700">
-                      City / Region
-                    </label>
-                    <input
-                      id="dei-city"
-                      type="text"
-                      value={pledgeCity}
-                      onChange={(e) => setPledgeCity(e.target.value)}
-                      placeholder="e.g., Gaborone"
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1466F5] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {pledgeError && (
-                  <p className="text-xs font-medium text-red-700" role="alert">
-                    {pledgeError}
-                  </p>
-                )}
-
-                {pledgeMessage && (
-                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
-                    <Check className="h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>{pledgeMessage}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="mt-1 w-full rounded-full bg-[#1466F5] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D4EC8] disabled:opacity-60"
-                >
-                  {submitting ? 'Recording Pledge...' : 'Add My Name to the Pledge'}
-                </button>
-              </form>
-            </div>
-          </div>
+      <section className="hta-contact-strip" aria-label="Connect with The Happiness Tribe">
+        <div className="hta-contact-copy">
+          <p className="hta-eyebrow">Wellness · Community · Connection</p>
+          <h2>Let’s make happiness contagious.</h2>
+          <p>Founded in 2023 · Gaborone &amp; Global Community</p>
         </div>
-      </section>
-
-      {/* Contact Strip */}
-      <section id="contact-tribe" className="bg-[linear-gradient(110deg,#071D46,#0C3C85)] py-10 text-white sm:py-12">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
-          <div>
-            <h3 className="text-xl font-extrabold text-white">Connect with The Happiness Tribe</h3>
-            <p className="mt-1 text-sm text-blue-100/80">
-              Wellness &amp; Fitness Services · Founded 2023 · Gaborone &amp; Global Community
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="tel:+26776648400"
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/15"
-            >
-              <Phone className="h-4 w-4 text-[#1466F5]" />
-              +267 76648400
-            </a>
-            <a
-              href="https://www.youtube.com/@thehappinesstribe-tht"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FFC928] px-5 py-2.5 text-sm font-extrabold text-[#10244B] transition hover:bg-[#FFDA58]"
-            >
-              <Youtube className="h-4 w-4" />
-              Watch on YouTube
-            </a>
-          </div>
+        <div className="hta-contact-actions">
+          <a className="hta-contact-link" href="tel:+26776648400"><Phone size={16} />+267 766 48400</a>
+          <a className="hta-button hta-button-gold" href="https://www.youtube.com/@thehappinesstribe-tht" target="_blank" rel="noopener noreferrer">
+            <Youtube size={17} /> Watch on YouTube <ArrowRight size={15} />
+          </a>
         </div>
       </section>
     </div>

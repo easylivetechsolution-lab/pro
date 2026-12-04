@@ -44,6 +44,11 @@
   opacity: 1;
 }
 
+.ht-home-hero-image {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 17%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 17%);
+}
+
 @keyframes ht-image-shimmer {
   to { background-position-x: -220%; }
 }

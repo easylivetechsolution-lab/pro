@@ -19,7 +19,6 @@ import type {
 } from '../types/tribe.ts';
 import type { AppRoute } from './Navbar.tsx';
 import { subscribeNewsletter } from '../services/tribeApi.ts';
-import joyfulFriendsBanner from '../assets/images/joyful-friends-community-banner.jpg';
 import featuredPodcastMic from '../assets/images/featured_podcast_mic.jpg';
 import teamMissKimPortrait from '../assets/images/team_miss_kim_portrait_1796218117166.jpg';
 import teamDrRastafarPortrait from '../assets/images/team_dr_rastafar_portrait_1796218118865.jpg';
@@ -34,6 +33,8 @@ import { LiveCalendarSection } from './LiveCalendarSection.tsx';
 import { HappinessGoalsSection } from './HappinessGoalsSection.tsx';
 import { TeamSupportPopup } from './TeamSupportPopup.tsx';
 import { TribeImage } from './TribeImage.tsx';
+
+const joyfulFriendsBanner = '/assets/header-people-softened.jpg';
 
 interface HomePageExactProps {
   episodes: PodcastEpisode[];
@@ -212,11 +213,11 @@ export function HomePageExact({
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[1640px] px-3 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 lg:min-h-[485px] xl:min-h-[530px] lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-3 sm:gap-6 lg:min-h-[485px] lg:grid-cols-12 lg:gap-8 xl:min-h-[530px]">
             {/* Left Copy & Larger Buttons aligned cleanly with Logo & Pillar Cards */}
-            <div className="pb-14 pt-4 sm:pb-20 lg:col-span-6 lg:pb-22 lg:pt-3">
-              <div className="flex flex-col items-start gap-8">
-                <h1 className="text-[3.1rem] font-extrabold leading-[1.01] tracking-tight text-[#081C44] sm:text-[4.15rem] xl:text-[4.7rem]">
+            <div className="pb-2 pt-2 sm:pb-20 sm:pt-4 lg:col-span-6 lg:pb-22 lg:pt-3">
+              <div className="flex flex-col items-start gap-6 sm:gap-8">
+                <h1 className="text-[2.8rem] font-extrabold leading-[1.02] tracking-tight text-[#081C44] sm:text-[4.15rem] sm:leading-[1.01] xl:text-[4.7rem]">
                   Happiness is
                   <br />
                   better when
@@ -247,7 +248,7 @@ export function HomePageExact({
                 </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-2">
+              <div className="mt-6 flex flex-wrap items-center gap-2 sm:mt-8">
                 <button
                   type="button"
                   onClick={() => onNavigate('about')}
@@ -276,20 +277,12 @@ export function HomePageExact({
             </div>
 
             {/* Mobile/Tablet Visual Fallback (< lg) using Joyful Friends Community Banner */}
-            <div className="relative -mx-5 overflow-hidden sm:-mx-8 lg:hidden">
-              <div
-                style={{
-                  maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 16%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 16%)',
-                }}
-              >
-                <TribeImage priority
-                  src={joyfulFriendsBanner}
-                  alt="Smiling members of The Happiness Tribe"
-                  className="h-80 w-full object-cover object-[76%_18%] sm:h-96"
-                />
-              </div>
+            <div className="relative -mx-3 overflow-hidden sm:-mx-6 lg:hidden">
+              <TribeImage priority
+                src={joyfulFriendsBanner}
+                alt="Smiling members of The Happiness Tribe"
+                className="ht-home-hero-image block h-72 w-full object-cover object-[76%_18%] sm:h-96"
+              />
             </div>
           </div>
         </div>

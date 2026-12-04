@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   Calendar,
   Check,
@@ -24,7 +24,8 @@ import {
 import { ContentPageHero } from './ContentPageHero.tsx';
 import { tribeImage } from './tribeImage.ts';
 import { TribeImage } from './TribeImage.tsx';
-import { eventsPageImage } from './pageImages.ts';
+import eventHeroPhoto from '../assets/images/upcoming-event-wellbeing-hd.jpg';
+import './EventsAndGuestHub.css';
 
 interface EventsAndGuestHubProps {
   events: TribeEvent[];
@@ -199,23 +200,26 @@ export function EventsAndGuestHub({
   };
 
   return (
-    <div className="ht-subpage ht-events-page">
+    <div className="ht-subpage ht-events-page ev">
     <ContentPageHero
-      kicker="Events, workshops & live gatherings"
-      title="Make time for a little more togetherness."
+      kicker="Events, Workshops & Live Gatherings"
+      title="Make time for a little"
+      accent="more togetherness."
       description="Find an upcoming session, save your place, ask a question, or share your own voice as a guest."
-      image={eventsPageImage}
+      image={eventHeroPhoto}
       imageAlt="Community members sharing a well-being session"
       actionLabel="Explore upcoming events"
+      caption="Growing together, every day"
       onAction={() => document.getElementById('events-calendar')?.scrollIntoView({ behavior: 'smooth' })}
     />
-    <section id="events-calendar" className="bg-[#FAFBFD] py-14 sm:py-16">
+    <section id="events-calendar" className="ev-calendar bg-[#FAFBFD] py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-wide text-blue-700">
+          <p className="ht-eyebrow ev-eyebrow text-xs font-semibold tracking-wide text-blue-700">
+            <Calendar className="h-4 w-4" aria-hidden="true" />
             Live Engagement &amp; Speaker Portal
           </p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
+          <h2 className="ht-title is-in mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
             Upcoming Events Calendar
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -234,60 +238,60 @@ export function EventsAndGuestHub({
             </p>
           </div>
         )}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {events.map((ev) => {
+        <div className="ev-grid mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {events.map((ev, index) => {
             const pct = Math.min(100, Math.round((ev.rsvp_count / Math.max(1, ev.capacity)) * 100));
             return (
               <article
                 key={ev.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                className="ht-card ev-card"
+                style={{ '--ev-delay': `${Math.min(3, index) * 100}ms` } as CSSProperties}
               >
                 <div>
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                  <div className="ev-image aspect-[16/10] w-full overflow-hidden bg-slate-100">
                     <TribeImage
                       src={tribeImage(ev.image_url)}
                       alt={ev.title}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
+                    <span className="ht-pill">{ev.event_type}</span>
                   </div>
-                  <div className="p-6">
-                    <p className="font-mono text-xs font-medium text-blue-700 tabular-nums">
+                  <div className="ev-body">
+                    <p className="ev-when font-mono text-xs font-medium text-blue-700 tabular-nums">
                       {ev.event_type} · {ev.session_date} · {ev.start_time} {ev.timezone}
                     </p>
-                    <h3 className="mt-2 font-serif text-xl font-semibold text-slate-950">
+                    <h3 className="ev-event-title mt-2 font-serif text-xl font-semibold text-slate-950">
+                      <span className="ev-icon-badge" aria-hidden="true"><Calendar className="h-5 w-5" /></span>
                       {ev.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">{ev.description}</p>
 
-                    <div className="mt-4 space-y-1.5 text-xs text-slate-600">
-                      <p className="flex items-center gap-2">
+                    <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+                      <li className="flex items-center gap-2">
                         <MapPin className="h-3.5 w-3.5 text-slate-400" />
                         <span>{ev.location_or_link}</span>
-                      </p>
-                      <p className="flex items-center gap-2">
+                      </li>
+                      <li className="flex items-center gap-2">
                         <Users className="h-3.5 w-3.5 text-slate-400" />
                         <span>Hosted by {ev.host_name}</span>
-                      </p>
-                    </div>
+                      </li>
+                    </ul>
 
                     {/* Capacity Bar */}
-                    <div className="mt-4">
+                    <div className="ev-seats mt-4">
                       <div className="flex items-center justify-between font-mono text-xs text-slate-500 tabular-nums">
                         <span>{ev.rsvp_count} registered</span>
                         <span>{ev.capacity} seats</span>
                       </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-blue-700 transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
+                      <div className="ev-bar mt-1.5 w-full overflow-hidden rounded-full">
+                        <i style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 border-t border-slate-100 px-6 py-4">
+                <div className="ev-actions flex items-center gap-2.5 border-t border-slate-100 px-6 py-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -295,15 +299,15 @@ export function EventsAndGuestHub({
                       setRsvpDone('');
                       setRsvpError('');
                     }}
-                    className="flex-1 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+                    className="ht-btn flex-1 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
                   >
-                    RSVP Seat
+                    <Check className="h-4 w-4" aria-hidden="true" /> RSVP Seat
                   </button>
                   {ev.accepts_guest_speakers && (
                     <button
                       type="button"
                       onClick={() => openGuestWorkflow(ev)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                      className="ev-guest inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50"
                     >
                       <Mic className="h-3.5 w-3.5 text-amber-600" />
                       Be a Guest
@@ -318,7 +322,7 @@ export function EventsAndGuestHub({
         {/* Interactive Live Session Q&A Widget */}
         <div
           id="live-qa"
-          className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+          className="ev-qa ev-box ht-panel mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
             <div>
@@ -326,17 +330,18 @@ export function EventsAndGuestHub({
                 <MessageSquare className="h-4 w-4" />
                 Live Session Interactive Q&amp;A
               </div>
-              <h3 className="mt-1 font-serif text-2xl font-semibold text-slate-950">
+              <h3 className="ht-title is-in mt-1 font-serif text-2xl font-semibold text-slate-950">
                 Ask Our Facilitators &amp; Vote on Topics
               </h3>
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="ev-filters inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
               {(['all', 'upcoming', 'answered'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setQaFilter(tab)}
+                  aria-pressed={qaFilter === tab}
                   className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
                     qaFilter === tab
                       ? 'bg-white text-slate-950 shadow-xs'
@@ -349,9 +354,9 @@ export function EventsAndGuestHub({
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="ev-columns mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Submit Question Form */}
-            <form onSubmit={handleAskQuestion} className="space-y-3 lg:col-span-5">
+            <form onSubmit={handleAskQuestion} className="ev-form">
               <div>
                 <label className="block text-xs font-medium text-slate-700">Session</label>
                 <select
@@ -399,24 +404,31 @@ export function EventsAndGuestHub({
             </form>
 
             {/* Questions List */}
-            <div className="space-y-3 lg:col-span-7">
+            <div className="ev-list">
+              {filteredQuestions.length === 0 && (
+                <div className="ev-empty rounded-xl border border-dashed p-6 text-center">
+                  <MessageSquare className="mx-auto h-6 w-6 text-blue-600" aria-hidden="true" />
+                  <p className="mt-2 text-sm font-semibold text-slate-800">No questions in this view yet</p>
+                  <p className="mt-1 text-xs text-slate-500">Ask a question and it will appear here for the community.</p>
+                </div>
+              )}
               {filteredQuestions.map((q) => (
                 <div
                   key={q.id}
-                  className="rounded-xl border border-slate-200 bg-[#FAFBFD] p-4 sm:p-5"
+                  className="ev-question rounded-xl border border-slate-200 bg-[#FAFBFD] p-4 sm:p-5"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-xs text-slate-500">
+                      <p className="ev-meta text-xs text-slate-500">
                         Asked by {q.asker_name} ·{' '}
                         {q.is_answered ? 'Answered by Host' : 'In Live Queue'}
                       </p>
-                      <p className="mt-1.5 text-sm font-medium text-slate-900">{q.question}</p>
+                      <p className="ev-text mt-1.5 text-sm font-medium text-slate-900">{q.question}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleUpvote(q.id)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-400"
+                      className="ev-vote inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-400"
                     >
                       <ThumbsUp className="h-3.5 w-3.5 text-blue-700" />
                       <span className="font-mono tabular-nums">{q.upvotes}</span>
@@ -424,7 +436,7 @@ export function EventsAndGuestHub({
                   </div>
 
                   {q.host_reply && (
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-700">
+                    <div className="ev-reply mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-700">
                       <span className="font-semibold text-blue-700">Host Reply: </span>
                       {q.host_reply}
                     </div>
@@ -439,12 +451,12 @@ export function EventsAndGuestHub({
       {/* RSVP Modal */}
       {rsvpEvent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="ev-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label="Event RSVP"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+          <div className="ev-dialog w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-xs text-blue-700 tabular-nums">
@@ -539,12 +551,12 @@ export function EventsAndGuestHub({
       {/* Be a Guest Multi-Step Modal */}
       {guestEvent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
+          className="ev-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label="Be a Guest Application"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+          <div className="ev-dialog max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-xs text-blue-700">

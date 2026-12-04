@@ -37,6 +37,7 @@ export function FullScreenVideoEngine({ session, isOpen, onClose }: FullScreenVi
   const [activeTab, setActiveTab] = useState<'chapters' | 'takeaways' | 'transcript'>('chapters');
   const [activeChapter, setActiveChapter] = useState(session.chapters[0]?.time ?? '00:00');
   const youtubeId = resolveYouTubeId(session);
+  const directVideoUrl = /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(session.video_url?.trim() ?? '') ? session.video_url.trim() : null;
 
   useEffect(() => {
     const syncFullscreenState = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
@@ -106,7 +107,9 @@ export function FullScreenVideoEngine({ session, isOpen, onClose }: FullScreenVi
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-12">
         <main className="flex min-h-0 flex-col justify-center bg-black lg:col-span-8 xl:col-span-9">
           <div className="relative mx-auto aspect-video max-h-full w-full overflow-hidden bg-black">
-            {embedUrl ? (
+            {directVideoUrl ? (
+              <video className="absolute inset-0 h-full w-full" src={directVideoUrl} controls autoPlay playsInline />
+            ) : embedUrl ? (
               <iframe
                 ref={playerRef}
                 key={youtubeId}

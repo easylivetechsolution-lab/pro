@@ -6,22 +6,26 @@ import { TribeImage } from './TribeImage.tsx';
 interface ContentPageHeroProps {
   kicker: string;
   title: string;
+  accent?: string;
   description: string;
   image: string;
   imageAlt: string;
   actionLabel: string;
   onAction: () => void;
+  caption?: string;
   imagePosition?: string;
 }
 
 export function ContentPageHero({
   kicker,
   title,
+  accent,
   description,
   image,
   imageAlt,
   actionLabel,
   onAction,
+  caption = 'Growing together, every day',
   imagePosition = 'center',
 }: ContentPageHeroProps) {
   return (
@@ -31,7 +35,7 @@ export function ContentPageHero({
       <div className="ht-page-hero-shell">
         <div className="ht-page-hero-copy">
           <span className="ht-page-hero-kicker">{kicker}</span>
-          <h1>{title}</h1>
+          <h1>{title}{accent && <> <span>{accent}</span></>}</h1>
           <p>{description}</p>
           <button type="button" onClick={onAction} className="ht-page-hero-action">
             {actionLabel}<ArrowRight size={16} />
@@ -41,7 +45,7 @@ export function ContentPageHero({
           <TribeImage priority src={image} alt={imageAlt} style={{ objectPosition: imagePosition }} />
           <div className="ht-page-hero-visual-shade" aria-hidden="true" />
           <div className="ht-page-hero-photo-note">
-            <span>Growing together, every day</span>
+            <span>{caption}</span>
           </div>
         </div>
       </div>

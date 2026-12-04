@@ -21,6 +21,7 @@ export function D3Earth() {
     let radius = 0;
     let centerX = 0;
     let centerY = 0;
+    let sectionClipTop = 54;
     let animationFrame = 0;
     let disposed = false;
     let scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -57,6 +58,7 @@ export function D3Earth() {
       const mobile = window.matchMedia('(max-width: 860px)').matches;
       const wide = window.matchMedia('(min-width: 1200px)').matches;
       const rise = mobile ? 54 : wide ? 24 : 18;
+      sectionClipTop = rise;
       const bannerHeight = height - rise;
       radius = Math.max(1, Math.min(Math.max(0, bannerHeight) * (wide ? 1.65 : 2.1), width * 0.48));
       centerY = 10 + radius;
@@ -76,12 +78,19 @@ export function D3Earth() {
       context.clearRect(0, 0, width, height);
       context.globalCompositeOperation = 'source-over';
 
+      // The canvas rises above the newsletter banner to reveal the globe, but its glow
+      // should begin at the banner edge and never wash into the section above it.
+      context.save();
+      context.beginPath();
+      context.rect(0, sectionClipTop, width, Math.max(0, height - sectionClipTop));
+      context.clip();
       const halo = context.createRadialGradient(centerX, centerY, radius * 0.98, centerX, centerY, radius * 1.07);
       halo.addColorStop(0, 'rgba(130, 215, 255, 0.55)');
       halo.addColorStop(0.4, 'rgba(70, 160, 255, 0.22)');
       halo.addColorStop(1, 'rgba(40, 110, 255, 0)');
       context.fillStyle = halo;
       context.beginPath(); context.arc(centerX, centerY, radius * 1.07, 0, Math.PI * 2); context.fill();
+      context.restore();
 
       const lightX = centerX + radius * 0.02;
       const lightY = centerY - radius * 0.5;
