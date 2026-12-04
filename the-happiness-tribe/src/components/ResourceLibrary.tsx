@@ -77,15 +77,15 @@ export function ResourceLibrary({ resources, articles }: ResourceLibraryProps) {
       actionLabel="Browse the library"
       onAction={() => document.getElementById('resource-library-controls')?.scrollIntoView({ behavior: 'smooth' })}
     />
-    <section id="resource-library" className="bg-[#FAFBFD] py-14 sm:py-16">
+    <section id="resource-library" className="ht-library-section bg-[#FAFBFD] py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Header + Search Controls */}
         <div id="resource-library-controls" className="flex scroll-mt-24 flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
+          <div className="ht-library-heading">
             <p className="text-xs font-semibold tracking-wide text-blue-700">
               Workshops, Infographics &amp; Guides
             </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
+            <h2 className="ht-about-title mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
               Searchable Resource Library
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -201,13 +201,13 @@ export function ResourceLibrary({ resources, articles }: ResourceLibraryProps) {
         )}
 
         {/* Editorial Articles & Infographics Section */}
-        <div id="articles-section" className="mt-14 border-t border-slate-200/80 pt-12">
+        <div id="articles-section" className="ht-articles-section mt-14 border-t border-slate-200/80 pt-12">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-wide text-blue-700">
                 Editorial Reflections
               </p>
-              <h3 className="mt-1 font-serif text-2xl font-semibold text-slate-950 sm:text-3xl">
+              <h3 className="ht-about-title mt-1 font-serif text-2xl font-semibold text-slate-950 sm:text-3xl">
                 Recent Community Articles
               </h3>
             </div>

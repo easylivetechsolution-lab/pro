@@ -213,7 +213,7 @@ export function CommunityHub({
               <p className="text-xs font-semibold tracking-wide text-blue-700">
                 Community Participation
               </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
+              <h2 className="ht-about-title mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
                 Acts of Kindness Tracker
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -370,7 +370,7 @@ export function CommunityHub({
               <p className="text-xs font-semibold tracking-wide text-blue-700">
                 Growth, Philanthropy &amp; Careers
               </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
+              <h2 className="ht-about-title mt-1.5 text-2xl font-extrabold tracking-tight text-[#081C44] sm:text-3xl">
                 Community Opportunities Board
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">

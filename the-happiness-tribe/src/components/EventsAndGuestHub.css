@@ -9,7 +9,17 @@
 }
 
 /* Match the supplied Events hero instead of inheriting the dark generic subpage hero. */
-.ht-events-page .ht-page-hero { overflow: visible; background: #fff; color: var(--ev-navy); }
+.ht-events-page .ht-page-hero {
+  width: calc(100% - 32px);
+  max-width: 1456px;
+  margin: 22px auto 0;
+  overflow: visible;
+  border: 1px solid #e1ebf8;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #edf5ff 0%, #f9fbff 54%, #e8f1ff 100%);
+  color: var(--ev-navy);
+  box-shadow: 0 18px 48px rgba(26, 64, 126, .12), 0 4px 12px rgba(26, 64, 126, .06);
+}
 .ht-events-page .ht-page-hero::before,
 .ht-events-page .ht-page-hero-orb { display: none; }
 .ht-events-page .ht-page-hero-shell { width: min(100% - 32px, 1456px); min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4.2vw, 64px); padding: 28px 0 52px; }
@@ -131,6 +141,7 @@
   .ht-events-page .ev-columns { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
+  .ht-events-page .ht-page-hero { width: calc(100% - 20px); margin-top: 12px; border-radius: 22px; }
   .ht-events-page .ht-page-hero-shell { width: min(100% - 28px, 620px); grid-template-columns: minmax(0, 1fr); gap: 25px; padding: 31px 0 38px; }
   .ht-events-page .ht-page-hero-copy h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
   .ht-events-page .ht-page-hero-visual { aspect-ratio: 16 / 10; }
