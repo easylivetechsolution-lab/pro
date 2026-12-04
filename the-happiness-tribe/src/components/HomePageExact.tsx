@@ -19,7 +19,7 @@ import type {
 } from '../types/tribe.ts';
 import type { AppRoute } from './Navbar.tsx';
 import { subscribeNewsletter } from '../services/tribeApi.ts';
-import joyfulFriendsBanner from '../assets/images/Joyful Friends Community Banner.png';
+import joyfulFriendsBanner from '../assets/images/joyful-friends-community-banner.jpg';
 import featuredPodcastMic from '../assets/images/featured_podcast_mic.jpg';
 import teamMissKimPortrait from '../assets/images/team_miss_kim_portrait_1796218117166.jpg';
 import teamDrRastafarPortrait from '../assets/images/team_dr_rastafar_portrait_1796218118865.jpg';
@@ -33,6 +33,7 @@ import { D3Earth } from './D3Earth.tsx';
 import { LiveCalendarSection } from './LiveCalendarSection.tsx';
 import { HappinessGoalsSection } from './HappinessGoalsSection.tsx';
 import { TeamSupportPopup } from './TeamSupportPopup.tsx';
+import { TribeImage } from './TribeImage.tsx';
 
 interface HomePageExactProps {
   episodes: PodcastEpisode[];
@@ -178,7 +179,7 @@ export function HomePageExact({
           }}
         >
           <div className="absolute inset-y-0 right-0 w-[84%] xl:w-[82%]">
-            <img
+            <TribeImage priority
               src={joyfulFriendsBanner}
               alt=""
               className="h-full w-full object-cover object-[74%_24%] xl:object-[right_24%]"
@@ -283,7 +284,7 @@ export function HomePageExact({
                     'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 16%)',
                 }}
               >
-                <img
+                <TribeImage priority
                   src={joyfulFriendsBanner}
                   alt="Smiling members of The Happiness Tribe"
                   className="h-80 w-full object-cover object-[76%_18%] sm:h-96"
@@ -514,7 +515,7 @@ export function HomePageExact({
               {featuredEpisode && (
                 <div className="lg:col-span-5">
                   <div className="relative min-h-[244px] overflow-hidden rounded-2xl bg-[#071838] text-white shadow-lg">
-                    <img
+                    <TribeImage
                       src={featuredPodcastMic}
                       alt={featuredEpisode.title}
                       className="absolute inset-0 h-full w-full object-cover object-[72%_38%] opacity-95"
@@ -592,7 +593,7 @@ export function HomePageExact({
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <div className="h-[88px] w-[112px] shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[96px] sm:w-[126px]">
-                        <img
+                        <TribeImage
                           src={idx === 0 ? teamMissKimPortrait : teamDrRastafarPortrait}
                           alt={ep.title}
                           className={`h-full w-full object-cover ${
@@ -690,7 +691,7 @@ export function HomePageExact({
                               className={`group w-[155px] shrink-0 snap-start overflow-hidden rounded-xl border text-left backdrop-blur-xl transition-all duration-200 sm:w-[175px] lg:w-[160px] xl:w-[180px] ${isActive ? 'border-white/45 bg-[#174A8A]/95 shadow-[0_12px_28px_rgba(0,0,0,0.3)] ring-1 ring-white/25' : 'border-white/20 bg-[#0A2E70]/90 shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:border-white/40 hover:bg-[#174A8A]/95 hover:shadow-[0_12px_26px_rgba(0,0,0,0.28)]'}`}
                             >
                               <span className="relative block aspect-video overflow-hidden bg-slate-900">
-                                <img
+                                <TribeImage
                                   src={session.thumbnail_url}
                                   alt=""
                                   referrerPolicy="no-referrer"
@@ -717,7 +718,7 @@ export function HomePageExact({
 
                 <div className="lg:col-span-7">
                   <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-slate-900 shadow-[0_22px_50px_rgba(0,0,0,0.34)]">
-                    <img
+                    <TribeImage
                       src={currentSession.thumbnail_url}
                       alt={currentSession.title}
                       referrerPolicy="no-referrer"
@@ -788,7 +789,7 @@ export function HomePageExact({
               >
                 <div>
                   <div className="aspect-[16/5] w-full overflow-hidden bg-slate-100">
-                    <img
+                    <TribeImage
                       src={homeResourceThumbnail(item)}
                       alt={item.title}
                       referrerPolicy="no-referrer"
@@ -842,7 +843,7 @@ export function HomePageExact({
             {featuredEvent && (
               <div className="h-[142px] rounded-[17px] border border-[#E6EEF9] bg-white p-3 shadow-[0_5px_18px_rgba(31,76,136,0.12)] lg:h-[190px] lg:rounded-[20px] lg:p-4 2xl:h-[220px] 2xl:rounded-[24px] 2xl:p-5">
                 <div className="grid h-full grid-cols-[minmax(118px,40%)_minmax(0,1fr)] items-center gap-3 lg:grid-cols-[minmax(130px,40%)_minmax(0,1fr)] lg:gap-4 2xl:grid-cols-[minmax(180px,42%)_minmax(0,1fr)] 2xl:gap-5">
-                  <img
+                  <TribeImage
                     src={upcomingEventWellbeing}
                     alt="Woman taking a peaceful moment outdoors"
                     className="h-[112px] w-full rounded-[9px] object-cover lg:h-[150px] lg:rounded-xl 2xl:h-[180px] 2xl:rounded-2xl"
@@ -910,7 +911,7 @@ export function HomePageExact({
                 </button>
               </div>
 
-              <img
+              <TribeImage
                 src={guestMicrophoneBlue}
                 alt="Studio microphone under blue light"
                 className="absolute inset-y-0 right-0 h-full w-[130px] object-cover object-[center_42%] sm:w-[144px] lg:w-[170px] 2xl:w-[210px]"

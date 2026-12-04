@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react-tribe';
 import './ContentPageHero.css';
 import './SubPages.css';
+import { TribeImage } from './TribeImage.tsx';
 
 interface ContentPageHeroProps {
   kicker: string;
@@ -37,7 +38,7 @@ export function ContentPageHero({
           </button>
         </div>
         <div className="ht-page-hero-visual">
-          <img src={image} alt={imageAlt} style={{ objectPosition: imagePosition }} />
+          <TribeImage priority src={image} alt={imageAlt} style={{ objectPosition: imagePosition }} />
           <div className="ht-page-hero-visual-shade" aria-hidden="true" />
           <div className="ht-page-hero-photo-note">
             <span>Growing together, every day</span>

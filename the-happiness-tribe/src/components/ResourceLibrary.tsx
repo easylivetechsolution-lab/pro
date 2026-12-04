@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { TribeImage } from './TribeImage.tsx';
 import { BookOpen, Download, Search, X } from 'lucide-react-tribe';
 import type { Article, ResourceCategory, ResourceItem } from '../types/tribe.ts';
 import { ContentPageHero } from './ContentPageHero.tsx';
@@ -156,7 +157,7 @@ export function ResourceLibrary({ resources, articles }: ResourceLibraryProps) {
               >
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                    <img
+                    <TribeImage
                       src={tribeImage(item.thumbnail_url)}
                       alt={item.title}
                       referrerPolicy="no-referrer"

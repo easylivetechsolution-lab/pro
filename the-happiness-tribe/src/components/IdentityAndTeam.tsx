@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { TribeImage } from './TribeImage.tsx';
 import { Check, Phone, ShieldCheck, Youtube } from 'lucide-react-tribe';
 import type { TeamMember } from '../types/tribe.ts';
 import { signDeiPledge } from '../services/tribeApi.ts';
@@ -218,7 +219,7 @@ export function IdentityAndTeam({
                 className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
               >
                 <div className="aspect-[3/4] w-full overflow-hidden bg-slate-100">
-                  <img
+                  <TribeImage
                     src={REAL_TEAM_PORTRAITS[member.name.trim().toLowerCase()] ?? tribeImage(member.avatar_url)}
                     alt={`${member.name} — ${member.role}`}
                     referrerPolicy="no-referrer"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { TribeImage } from './TribeImage.tsx';
 import {
   ArrowLeft,
   ArrowRight,
@@ -202,7 +203,7 @@ export function HappinessGoalsSection() {
               {GOALS.map((goal, index) => (
                 <article key={goal.title} className="hg-goal-card" data-goal-card>
                   <div className="hg-card-image-wrap">
-                    <img
+                    <TribeImage
                       src={goal.image}
                       alt={goal.imageAlt}
                       className="hg-card-image"

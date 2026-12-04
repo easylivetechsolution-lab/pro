@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TribeImage } from './TribeImage.tsx';
 import { ChevronLeft, ChevronRight, Clock, ExternalLink, Play, Pause, CheckCircle2 } from 'lucide-react-tribe';
 import { AnimatePresence, motion } from 'motion/react';
 import type { SundaySession } from '../types/tribe.ts';
@@ -86,7 +87,7 @@ export function SundaySessionsCarousel({
             >
               {/* Left Video Stage */}
               <div className="relative min-h-[240px] bg-slate-950 lg:col-span-7 lg:min-h-[350px]">
-                <img
+                <TribeImage
                   src={tribeImage(current.thumbnail_url)}
                   alt={current.title}
                   referrerPolicy="no-referrer"

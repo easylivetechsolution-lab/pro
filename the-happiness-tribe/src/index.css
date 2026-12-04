@@ -27,6 +27,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Image boxes paint a calm placeholder immediately and reveal decoded photos smoothly. */
+.ht-image {
+  background-color: #e8eef7;
+  background-image: linear-gradient(110deg, #eef3fa 8%, #e1eaf6 18%, #eef3fa 33%);
+  background-size: 220% 100%;
+  animation: ht-image-shimmer 1.6s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.ht-image.is-loaded {
+  background-color: transparent;
+  background-image: none;
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes ht-image-shimmer {
+  to { background-position-x: -220%; }
+}
+
 @keyframes sound-wave-bar {
   0%,
   100% {
@@ -196,6 +217,11 @@
 
   .sound-wave-bar {
     animation: none;
+  }
+
+  .ht-image:not(.is-loaded) {
+    animation: none;
+    background-image: linear-gradient(135deg, #eef3fa, #e1eaf6);
   }
 
   .ht-live-orb,

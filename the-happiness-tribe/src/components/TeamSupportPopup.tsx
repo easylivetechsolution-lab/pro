@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, HeartHandshake, Send, X } from 'lucide-react-tribe';
 import './TeamSupportPopup.css';
+import { TribeImage } from './TribeImage.tsx';
 
 import drGladysImage from '../assets/images/Dr. Gladys.jpg';
 import drRastafarImage from '../assets/images/Dr. RAStafa.jpg';
@@ -127,7 +128,7 @@ export function TeamSupportPopup() {
         role="complementary"
         aria-label={`Meet ${profile.name}`}
       >
-        <img
+        <TribeImage priority
           src={profile.image}
           alt=""
           className="ht-support-photo"

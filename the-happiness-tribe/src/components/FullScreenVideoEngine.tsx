@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { TribeImage } from './TribeImage.tsx';
 import { CheckCircle2, ExternalLink, Maximize2, Minimize2, Sparkles, X } from 'lucide-react-tribe';
 import type { SundaySession } from '../types/tribe.ts';
 
@@ -118,7 +119,7 @@ export function FullScreenVideoEngine({ session, isOpen, onClose }: FullScreenVi
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <img
+                <TribeImage
                   src={session.thumbnail_url}
                   alt=""
                   referrerPolicy="no-referrer"

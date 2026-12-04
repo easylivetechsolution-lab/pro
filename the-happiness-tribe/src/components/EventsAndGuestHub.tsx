@@ -23,6 +23,7 @@ import {
 } from '../services/tribeApi.ts';
 import { ContentPageHero } from './ContentPageHero.tsx';
 import { tribeImage } from './tribeImage.ts';
+import { TribeImage } from './TribeImage.tsx';
 import { eventsPageImage } from './pageImages.ts';
 
 interface EventsAndGuestHubProps {
@@ -243,7 +244,7 @@ export function EventsAndGuestHub({
               >
                 <div>
                   <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
-                    <img
+                    <TribeImage
                       src={tribeImage(ev.image_url)}
                       alt={ev.title}
                       referrerPolicy="no-referrer"
