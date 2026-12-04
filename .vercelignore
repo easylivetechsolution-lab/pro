@@ -1,12 +1,12 @@
-.git/
-.vercel/
-node_modules/
+# Keep local build output, dependency trees, and AI Studio working files out of deployments.
 **/node_modules/
-dist/
 **/dist/
-coverage/
-**/coverage/
-.DS_Store
+**/.aistudio/
 .aether-clean-download/
-northline-logistics/.aistudio/
-northline-logistics/.data/
+the-happiness-tribe/public/assets/aistudio/
+
+# Local credentials are supplied through Vercel project environment variables.
+**/.env
+**/.env.*
+!**/.env.example
+.vercel/
