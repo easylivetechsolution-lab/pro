@@ -180,6 +180,31 @@
   animation: ht-soft-glow 4.5s ease-in-out infinite;
 }
 
+@media (max-width: 640px) {
+  .ht-live-section,
+  .ht-live-shell,
+  .ht-live-layout,
+  .ht-live-stream-panel,
+  .ht-calendar-card { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+
+  .ht-live-layout > *,
+  .ht-live-stream-panel > div,
+  .ht-live-stream-panel .relative { min-width: 0; max-width: 100%; }
+
+  .ht-live-stream-panel h3,
+  .ht-live-stream-panel p,
+  .ht-live-stream-panel button { max-width: 100%; overflow-wrap: anywhere; }
+
+  .ht-live-stream-panel .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+
+  .ht-channel-card { min-width: 0; width: 100%; }
+  .ht-channel-card small { white-space: normal; overflow-wrap: anywhere; }
+
+  .ht-calendar-row { min-width: 0; }
+  .ht-calendar-row > div:nth-child(2) { min-width: 0; }
+  .ht-calendar-row h4 { max-width: 100%; }
+}
+
 .ht-stream-ring {
   animation: ht-ring-breathe 5s ease-in-out infinite;
 }

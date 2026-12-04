@@ -24,10 +24,13 @@ import teamMissKimPortrait from '../assets/images/team_miss_kim_portrait_1796218
 import teamDrRastafarPortrait from '../assets/images/team_dr_rastafar_portrait_1796218118865.jpg';
 import upcomingEventWellbeing from '../assets/images/upcoming-event-wellbeing-hd.jpg';
 import guestMicrophoneBlue from '../assets/images/guest-microphone-blue-hd.jpg';
-import resourceDailyHabits from '../assets/images/resource-daily-habits.jpg';
-import resourceMentalHealth from '../assets/images/resource-mental-health.jpg';
-import resourceKindness from '../assets/images/resource-kindness.jpg';
-import resourceGrowth from '../assets/images/resource-growth.jpg';
+// Distinct Unsplash photos selected for the six resource topics shown in this library.
+import resourceHabitsJournal from '../assets/images/resource-habits-journal.jpg';
+import resourceMentalHealthSupport from '../assets/images/resource-mental-health-support.jpg';
+import resourceKindnessCommunity from '../assets/images/resource-kindness-community.jpg';
+import resourcePersonalGrowth from '../assets/images/resource-personal-growth.jpg';
+import resourceBelongingCommunity from '../assets/images/resource-belonging-community.jpg';
+import resourceGroundingMeditation from '../assets/images/resource-grounding-meditation.jpg';
 import { D3Earth } from './D3Earth.tsx';
 import { LiveCalendarSection } from './LiveCalendarSection.tsx';
 import { HappinessGoalsSection } from './HappinessGoalsSection.tsx';
@@ -53,11 +56,13 @@ type HomeResourceFilter = 'All' | 'Well-being' | 'Mental Health' | 'Kindness' | 
 
 function homeResourceThumbnail(item: ResourceItem) {
   const title = item.title.toLowerCase();
-  if (title.includes('daily habits')) return resourceDailyHabits;
-  if (title.includes('mental health') || item.category === 'Mental Health') return resourceMentalHealth;
-  if (title.includes('kindness')) return resourceKindness;
-  if (title.includes('growth')) return resourceGrowth;
-  return item.thumbnail_url;
+  if (title.includes('daily habits')) return resourceHabitsJournal;
+  if (title.includes('grounding') || title.includes('breath')) return resourceGroundingMeditation;
+  if (title.includes('mental health') || item.category === 'Mental Health') return resourceMentalHealthSupport;
+  if (title.includes('kindness')) return resourceKindnessCommunity;
+  if (title.includes('growth') || title.includes('nutrition')) return resourcePersonalGrowth;
+  if (title.includes('dei') || title.includes('safety') || title.includes('belonging')) return resourceBelongingCommunity;
+  return resourceHabitsJournal;
 }
 
 export function HomePageExact({
@@ -136,7 +141,7 @@ export function HomePageExact({
         return item.category === 'Nutrition' || item.title.toLowerCase().includes('growth');
       return true;
     });
-    return mapped.slice(0, 4);
+    return mapped.slice(0, 6);
   }, [resources, resourceFilter]);
 
   const handleNewsletter = async (e: FormEvent) => {
@@ -243,8 +248,7 @@ export function HomePageExact({
 
                 <p className="mt-0 max-w-[520px] text-[16px] font-semibold leading-relaxed text-[#162E57] sm:text-[17.5px]">
                   A community spreading joy, nurturing well-being,
-                  <br className="hidden sm:inline" /> and making the world a happier place, one smile
-                  at a time.
+                  <br className="hidden sm:inline" /> and making the world a happier place.
                 </p>
               </div>
 
