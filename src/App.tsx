@@ -133,7 +133,7 @@ function HappinessTribeConsole() {
 const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<HappinessTribeApp />} />
+      <Route path="/" element={<HubLanding />} />
       <Route path="/dashboard/*" element={<HappinessTribeConsole />} />
       <Route path="/hub" element={<HubLanding />} />
       <Route path="/agency-trilink" element={<TrilinkApp />} />
@@ -374,7 +374,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
         <div style={{ padding: '100px 40px', textAlign: 'center', fontFamily: 'sans-serif' }}>
           <h1 style={{ fontSize: '4rem', margin: 0 }}>404</h1>
           <h2 style={{ color: '#64748b' }}>Project Not Found</h2>
-          <Link to="/hub" style={{ color: '#3b82f6', textDecoration: 'none', fontWeight: 600 }}>← Back to Showcase</Link>
+          <Link to="/" style={{ color: '#3b82f6', textDecoration: 'none', fontWeight: 600 }}>← Back to Showcase</Link>
         </div>
       ));
       return;
@@ -397,7 +397,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
           setComponent(() => () => (
             <div style={{ padding: '40px', textAlign: 'center' }}>
               <p>Dynamic module loading error. Please refresh.</p>
-              <Link to="/hub">Back to Hub</Link>
+              <Link to="/">Back to Hub</Link>
             </div>
           ));
         });
@@ -406,7 +406,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
       setComponent(() => () => (
         <div style={{ padding: '40px', textAlign: 'center' }}>
           <p>This page context does not exist: {targetPath}</p>
-          <Link to="/hub">Back to Hub</Link>
+          <Link to="/">Back to Hub</Link>
         </div>
       ));
     }
