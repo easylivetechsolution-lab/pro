@@ -58,7 +58,7 @@ export function D3Earth() {
       const wide = window.matchMedia('(min-width: 1200px)').matches;
       const rise = mobile ? 54 : wide ? 24 : 18;
       const bannerHeight = height - rise;
-      radius = Math.min(bannerHeight * (wide ? 1.65 : 2.1), width * 0.48);
+      radius = Math.max(1, Math.min(Math.max(0, bannerHeight) * (wide ? 1.65 : 2.1), width * 0.48));
       centerY = 10 + radius;
       centerX = radius + 8;
       projection.translate([centerX, centerY]).scale(radius);

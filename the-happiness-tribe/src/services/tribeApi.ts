@@ -24,11 +24,39 @@ async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
     ...options,
   });
 
-  const payload = await response.json().catch(() => ({}));
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('json')) {
+    throw new Error(`Unexpected response from ${url} (${contentType || 'unknown content type'})`);
+  }
+
+  const payload = await response.json();
   if (!response.ok) {
     throw new Error(payload?.error || `Request failed (${response.status})`);
   }
   return payload as T;
+}
+
+function isTribeBundle(value: unknown): value is TribeBundle {
+  if (!value || typeof value !== 'object') return false;
+  const bundle = value as Partial<TribeBundle>;
+  const arrays: Array<keyof TribeBundle> = [
+    'team_members',
+    'episodes',
+    'sunday_sessions',
+    'articles',
+    'resources',
+    'events',
+    'opportunities',
+    'kindness_activities',
+    'newsletters',
+    'session_questions',
+  ];
+  return arrays.every((key) => Array.isArray(bundle[key])) &&
+    Boolean(bundle.stats &&
+      typeof bundle.stats.memberCount === 'number' &&
+      typeof bundle.stats.deiPledgeCount === 'number' &&
+      typeof bundle.stats.kindnessCount === 'number' &&
+      typeof bundle.stats.newsletterSubscribers === 'number');
 }
 
 const isDatabaseId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -102,11 +130,20 @@ export async function fetchTribeBundle(): Promise<TribeBundle> {
   }
 
   try {
-    return await apiRequest<TribeBundle>('/api/tribe/bundle');
+    const payload = await apiRequest<unknown>('/api/tribe/bundle');
+    if (isTribeBundle(payload)) return payload;
+
+    if (payload && typeof payload === 'object') {
+      const wrapped = (payload as { data?: unknown; bundle?: unknown }).data ??
+        (payload as { bundle?: unknown }).bundle;
+      if (isTribeBundle(wrapped)) return wrapped;
+    }
+
+    console.warn('Happiness Tribe API returned an invalid content bundle; using bundled starter content.');
   } catch (error) {
     console.warn('Happiness Tribe API unavailable; using bundled starter content.', error);
-    return INITIAL_TRIBE_DATA;
   }
+  return INITIAL_TRIBE_DATA;
 }
 
 export async function registerEventRsvp(input: {
