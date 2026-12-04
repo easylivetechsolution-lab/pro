@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/happiness-tribe/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/happiness-tribe/dashboard/",
+      "destination": "/dashboard.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

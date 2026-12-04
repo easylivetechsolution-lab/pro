@@ -199,7 +199,7 @@ export function Navbar({ activeRoute, onNavigate, onJoinClick, searchItems = [] 
           </button>
 
           <a
-            href="/dashboard.html"
+            href="/happiness-tribe/dashboard"
             className="whitespace-nowrap border-b-2 border-transparent pb-1 text-[13.5px] font-bold text-[#081C44]/85 transition-colors hover:border-[#0B5CF5] hover:text-[#0B5CF5]"
           >
             Dashboard
@@ -380,7 +380,7 @@ export function Navbar({ activeRoute, onNavigate, onJoinClick, searchItems = [] 
               </button>
             ))}
             <a
-              href="/dashboard.html"
+              href="/happiness-tribe/dashboard"
               onClick={() => setMobileOpen(false)}
               className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#081C44] hover:bg-slate-50"
             >

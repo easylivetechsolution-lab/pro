@@ -85,7 +85,7 @@ export function SundaySessionsCarousel({
               className="grid grid-cols-1 items-stretch lg:grid-cols-12"
             >
               {/* Left Video Stage */}
-              <div className="relative min-h-[260px] bg-slate-950 lg:col-span-7 lg:min-h-[410px]">
+              <div className="relative min-h-[240px] bg-slate-950 lg:col-span-7 lg:min-h-[350px]">
                 <img
                   src={tribeImage(current.thumbnail_url)}
                   alt={current.title}
@@ -114,7 +114,7 @@ export function SundaySessionsCarousel({
                   </div>
 
                   {isVideoActive ? (
-                    <div className="my-auto rounded-xl border border-white/20 bg-slate-900/90 p-5 text-white backdrop-blur-md">
+                    <div className="ht-sunday-player-overlay my-auto rounded-xl border border-white/20 bg-slate-900/90 p-5 text-white backdrop-blur-md">
                       <div className="flex items-center justify-between gap-4">
                         <div>
                           <p className="text-xs font-medium text-amber-300">

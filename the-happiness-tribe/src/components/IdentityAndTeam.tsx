@@ -4,7 +4,10 @@ import type { TeamMember } from '../types/tribe.ts';
 import { signDeiPledge } from '../services/tribeApi.ts';
 import { ContentPageHero } from './ContentPageHero.tsx';
 import { tribeImage } from './tribeImage.ts';
-import { aboutPageImage } from './pageImages.ts';
+import aboutPageImage from '../assets/images/happiness about.webp';
+import yoditPortrait from '../assets/images/Ms Yodit.jpg';
+import missKimPortrait from '../assets/images/Ms Kim.jpg';
+import rastafarPortrait from '../assets/images/Dr. RAStafa.jpg';
 
 interface IdentityAndTeamProps {
   teamMembers: TeamMember[];
@@ -60,6 +63,12 @@ const DEI_PILLARS = [
   },
 ];
 
+const REAL_TEAM_PORTRAITS: Record<string, string> = {
+  yodit: yoditPortrait,
+  'miss kim': missKimPortrait,
+  'dr. rastafar': rastafarPortrait,
+};
+
 export function IdentityAndTeam({
   teamMembers,
   deiPledgeCount,
@@ -113,7 +122,7 @@ export function IdentityAndTeam({
         onAction={() => document.getElementById('team-directory')?.scrollIntoView({ behavior: 'smooth' })}
       />
       {/* Vision, Mission & What We Offer */}
-      <section className="border-b border-slate-200/80 bg-[#F4F8FF] py-12 sm:py-14">
+      <section className="ht-about-content border-b border-slate-200/80 bg-[#F4F8FF] py-12 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
@@ -128,7 +137,7 @@ export function IdentityAndTeam({
                 well-being, and making the world a happier place, one smile at a time.
               </p>
 
-              <div className="mt-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-xs">
+              <div className="ht-about-vision mt-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-xs">
                 <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Vision</p>
                 <p className="mt-2 text-base font-medium leading-relaxed text-[#0A2540]">
                   “Our vision is to create a world where happiness is accessible to all, where
@@ -141,20 +150,20 @@ export function IdentityAndTeam({
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Our Threefold Mission
                 </p>
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4">
+                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
                   <p className="text-sm leading-relaxed text-slate-700">
                     <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">01.</span>
                     Empower individuals with the tools and knowledge to nurture their own happiness
                     and mental well-being.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4">
+                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
                   <p className="text-sm leading-relaxed text-slate-700">
                     <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">02.</span>
                     Cultivate a culture of kindness, compassion, and giving back to our communities.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4">
+                <div className="ht-about-mission rounded-xl border border-slate-200/80 bg-white p-4">
                   <p className="text-sm leading-relaxed text-slate-700">
                     <span className="mr-2 font-mono text-xs font-bold text-[#1466F5]">03.</span>
                     Raise awareness about the importance of mental health and provide a supportive
@@ -168,7 +177,7 @@ export function IdentityAndTeam({
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 What We Offer
               </p>
-              <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              <div className="ht-about-offerings mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
                 {OFFERINGS.map((item) => (
                   <div key={item.num} className="flex flex-col gap-1.5 p-5 sm:flex-row sm:gap-6 sm:p-6">
                     <span className="font-mono text-sm font-bold text-[#1466F5] tabular-nums">
@@ -210,7 +219,7 @@ export function IdentityAndTeam({
               >
                 <div className="aspect-[3/4] w-full overflow-hidden bg-slate-100">
                   <img
-                    src={tribeImage(member.avatar_url)}
+                    src={REAL_TEAM_PORTRAITS[member.name.trim().toLowerCase()] ?? tribeImage(member.avatar_url)}
                     alt={`${member.name} — ${member.role}`}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-top"

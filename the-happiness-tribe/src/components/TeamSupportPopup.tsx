@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, HeartHandshake, X } from 'lucide-react-tribe';
-import type { AppRoute } from './Navbar.tsx';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, HeartHandshake, Send, X } from 'lucide-react-tribe';
 import './TeamSupportPopup.css';
 
 import drGladysImage from '../assets/images/Dr. Gladys.jpg';
 import drRastafarImage from '../assets/images/Dr. RAStafa.jpg';
 import missKimImage from '../assets/images/Ms Kim.jpg';
 import yoditImage from '../assets/images/Ms Yodit.jpg';
-
-interface TeamSupportPopupProps {
-  onNavigate: (route: AppRoute, sectionId?: string) => void;
-}
 
 const PROFILES = [
   {
@@ -39,12 +34,18 @@ const PROFILES = [
   },
 ];
 
-export function TeamSupportPopup({ onNavigate }: TeamSupportPopupProps) {
+export function TeamSupportPopup() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [nextProfileIndex, setNextProfileIndex] = useState<number | null>(null);
   const [isExiting, setIsExiting] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [restartAfterBreak, setRestartAfterBreak] = useState(false);
+  const [supportFormOpen, setSupportFormOpen] = useState(false);
+  const [supportName, setSupportName] = useState('');
+  const [supportEmail, setSupportEmail] = useState('');
+  const [supportTopic, setSupportTopic] = useState('Well-being support');
+  const [supportMessage, setSupportMessage] = useState('');
+  const [preparedSupportUrl, setPreparedSupportUrl] = useState('');
   const profile = activeIndex === null ? null : PROFILES[activeIndex];
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export function TeamSupportPopup({ onNavigate }: TeamSupportPopupProps) {
   }, [isDismissed]);
 
   useEffect(() => {
-    if (activeIndex === null) return;
+    if (activeIndex === null || supportFormOpen) return;
     const exitTimer = window.setTimeout(() => setIsExiting(true), 9700);
     const nextTimer = window.setTimeout(() => {
       setNextProfileIndex(activeIndex < PROFILES.length - 1 ? activeIndex + 1 : null);
@@ -66,7 +67,7 @@ export function TeamSupportPopup({ onNavigate }: TeamSupportPopupProps) {
       window.clearTimeout(exitTimer);
       window.clearTimeout(nextTimer);
     };
-  }, [activeIndex]);
+  }, [activeIndex, supportFormOpen]);
 
   useEffect(() => {
     if (isDismissed || activeIndex !== null || nextProfileIndex !== null || !restartAfterBreak) return;
@@ -92,6 +93,19 @@ export function TeamSupportPopup({ onNavigate }: TeamSupportPopupProps) {
     setNextProfileIndex(null);
     setIsExiting(false);
     setRestartAfterBreak(false);
+    setSupportFormOpen(false);
+  };
+
+  const prepareSupportRequest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const text = [
+      `Hello Happiness Tribe, I would like support from ${profile?.name}.`,
+      `Name: ${supportName.trim()}`,
+      `Email: ${supportEmail.trim()}`,
+      `Topic: ${supportTopic}`,
+      `Message: ${supportMessage.trim()}`,
+    ].join('\n');
+    setPreparedSupportUrl(`https://wa.me/26776648400?text=${encodeURIComponent(text)}`);
   };
 
   useEffect(() => {
@@ -130,21 +144,70 @@ export function TeamSupportPopup({ onNavigate }: TeamSupportPopupProps) {
           </button>
         </div>
 
-        <div className="ht-support-info-card">
-          <h2>{profile.name}</h2>
-          <p className="ht-support-role">{profile.role}</p>
-          <p className="ht-support-intro">{profile.intro}</p>
-          <button
-            type="button"
-            className="ht-support-cta"
-            onClick={() => {
-              dismissSequence();
-              onNavigate('about', 'contact-tribe');
-            }}
-          >
-            Get support <ArrowRight size={16} />
-          </button>
-        </div>
+        {supportFormOpen ? (
+          <div className="ht-support-info-card ht-support-form-card">
+            <div className="ht-support-form-heading">
+              <div>
+                <h2>Get support</h2>
+                <p className="ht-support-role">A note for {profile.name}</p>
+              </div>
+              <button
+                type="button"
+                className="ht-support-back"
+                onClick={() => {
+                  setSupportFormOpen(false);
+                  setPreparedSupportUrl('');
+                }}
+              >
+                <ArrowLeft size={14} /> Back
+              </button>
+            </div>
+            {preparedSupportUrl ? (
+              <div className="ht-support-ready" role="status">
+                <p>Your message is ready. Continue to WhatsApp and press Send to reach our team.</p>
+                <a href={preparedSupportUrl} target="_blank" rel="noopener noreferrer">
+                  Continue in WhatsApp <ArrowRight size={15} />
+                </a>
+              </div>
+            ) : (
+              <form className="ht-support-form" onSubmit={prepareSupportRequest}>
+                <label>
+                  Your name
+                  <input autoComplete="name" required value={supportName} onChange={(e) => setSupportName(e.target.value)} />
+                </label>
+                <label>
+                  Email address
+                  <input type="email" autoComplete="email" required value={supportEmail} onChange={(e) => setSupportEmail(e.target.value)} />
+                </label>
+                <label>
+                  What would you like help with?
+                  <select value={supportTopic} onChange={(e) => setSupportTopic(e.target.value)}>
+                    <option>Well-being support</option>
+                    <option>Finding a resource</option>
+                    <option>Joining a session</option>
+                    <option>Speaking with the team</option>
+                  </select>
+                </label>
+                <label>
+                  Your message
+                  <textarea required rows={2} value={supportMessage} onChange={(e) => setSupportMessage(e.target.value)} />
+                </label>
+                <button className="ht-support-cta" type="submit">
+                  Continue to WhatsApp <Send size={15} />
+                </button>
+              </form>
+            )}
+          </div>
+        ) : (
+          <div className="ht-support-info-card">
+            <h2>{profile.name}</h2>
+            <p className="ht-support-role">{profile.role}</p>
+            <p className="ht-support-intro">{profile.intro}</p>
+            <button type="button" className="ht-support-cta" onClick={() => setSupportFormOpen(true)}>
+              Get support <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
       </aside>
     </div>
   );

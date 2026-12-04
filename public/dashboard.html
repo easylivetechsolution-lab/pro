@@ -466,7 +466,7 @@ function mon(dstr){var d=new Date(dstr+'T12:00:00');return {m:d.toLocaleDateStri
 /* ---------- layout pieces ---------- */
 function side(){
  var v=state.view,adm=v==='admin';
- return '<a class="brand" href="/" target="_top" aria-label="Go to The Happiness Tribe home page"><img src="/assets/The%20Happiness%20Tribe%20Globe%20Emblem.png" alt="The Happiness Tribe logo"></a><div class="tag">Together for a Happier World</div>'+
+ return '<a class="brand" href="/happiness-tribe/" target="_top" aria-label="Go to The Happiness Tribe home page"><img src="/assets/The%20Happiness%20Tribe%20Globe%20Emblem.png" alt="The Happiness Tribe logo"></a><div class="tag">Together for a Happier World</div>'+
  '<nav class="nav" aria-label="'+(adm?'Admin':'CRM')+' sections">'+NAV[v].map(function(n){return '<button data-nav="'+n[0]+'"'+(state.section===n[0]?' aria-current="page"':'')+'>'+ic(n[1])+n[2]+'</button>'}).join('')+'</nav>'+
  '<div class="promo">'+(adm?ic('star')+'<p>Create. Share.<br>Make an Impact.</p>':ic('heart')+'<p>Spread Joy.<br>Build Community.<br>Create Impact.</p><button class="gold" data-nav="community">View Impact '+ic('right')+'</button>')+'</div>'+
  '<div class="me"><span class="av">'+esc(HT_AUTH&&HT_AUTH.user.email?HT_AUTH.user.email.slice(0,2).toUpperCase():'?')+'</span><div style="flex:1"><b>'+esc(HT_AUTH&&HT_AUTH.user.email||'Guest preview')+'</b><small>'+(HT_AUTH?'Administrator':'Not signed in')+'</small></div>'+ic('chev')+'</div>'+

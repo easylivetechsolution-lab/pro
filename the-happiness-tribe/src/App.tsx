@@ -328,9 +328,9 @@ export default function App() {
         {route === 'podcast' && (
           <div className="ht-subpage ht-podcast-page">
             <ContentPageHero
-              kicker="Podcast, Sunday Sessions & community stories"
+              kicker="Podcast & Sunday Sessions"
               title="Real conversations for everyday well-being."
-              description="Listen, watch, and learn alongside people sharing thoughtful ideas for more joy, resilience, and connection."
+              description="Listen to thoughtful conversations about joy, resilience, and connection."
               image={podcastPageImage}
               imageAlt="A microphone ready for a Happiness Tribe conversation"
               actionLabel="Browse the podcast"

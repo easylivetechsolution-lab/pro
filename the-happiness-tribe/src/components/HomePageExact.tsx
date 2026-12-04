@@ -982,7 +982,7 @@ export function HomePageExact({
           </div>
         </div>
       </section>
-      <TeamSupportPopup onNavigate={onNavigate} />
+      <TeamSupportPopup />
     </div>
   );
 }

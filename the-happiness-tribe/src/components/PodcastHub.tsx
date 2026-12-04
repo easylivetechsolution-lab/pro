@@ -75,16 +75,15 @@ export function PodcastHub({ episodes, onOpenStudio }: PodcastHubProps) {
     <section id="podcast-hub" className="border-b border-slate-200/80 bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="ht-podcast-heading min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-wider text-[#1466F5]">
               Audio Library &amp; Show Notes
             </p>
-            <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0A2540] sm:text-4xl">
+            <h2 className="mt-1.5 max-w-full text-[clamp(1.75rem,4vw,2.25rem)] font-extrabold leading-tight tracking-tight text-[#0A2540]">
               The Happiness Tribe Podcast
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              Conversations on joyful resilience, mental health literacy, and inclusive community
-              care—complete with chapter markers and full transcripts.
+              Stories and practical ideas for more joy, resilience, and connection.
             </p>
           </div>
 
@@ -99,7 +98,7 @@ export function PodcastHub({ episodes, onOpenStudio }: PodcastHubProps) {
           )}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="ht-podcast-layout mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Embedded Interactive Player */}
           <div className="rounded-2xl border border-slate-200 bg-[#FAFBFD] p-6 sm:p-8 lg:col-span-7">
             {activeEpisode.audio_url && (
@@ -127,13 +126,13 @@ export function PodcastHub({ episodes, onOpenStudio }: PodcastHubProps) {
             </p>
 
             {/* Audio Scrubber Controls */}
-            <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+            <div className="ht-podcast-player mt-6 rounded-xl border border-slate-200 bg-white p-4">
               <div className="flex items-center gap-4">
                 <button
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause episode' : 'Play episode'}
-                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white transition-colors hover:bg-blue-800"
+                  className="ht-podcast-play inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white transition-colors hover:bg-blue-800"
                 >
                   {isPlaying ? (
                     <Pause className="h-5 w-5 fill-current" />
@@ -150,7 +149,7 @@ export function PodcastHub({ episodes, onOpenStudio }: PodcastHubProps) {
                     max={activeEpisode.duration_seconds}
                     value={Math.min(currentSeconds, activeEpisode.duration_seconds)}
                     onChange={(e) => setCurrentSeconds(Number(e.target.value))}
-                    className="h-1.5 w-full cursor-pointer accent-blue-700"
+                    className="ht-podcast-seek h-1.5 w-full cursor-pointer accent-blue-700"
                   />
                   <div className="mt-1.5 flex items-center justify-between font-mono text-xs text-slate-500 tabular-nums">
                     <span>{formatTime(currentSeconds)}</span>

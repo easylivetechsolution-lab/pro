@@ -209,7 +209,7 @@ export function CommunityHub({
       <section id="kindness-tracker" className="border-b border-slate-200/80 bg-white py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <div className="ht-community-section-copy min-w-0 w-full">
               <p className="text-xs font-semibold tracking-wide text-blue-700">
                 Community Participation
               </p>
@@ -366,7 +366,7 @@ export function CommunityHub({
       <section id="opportunities-board" className="border-b border-slate-200/80 bg-[#F4F7FB] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
+            <div className="ht-community-section-copy min-w-0 w-full">
               <p className="text-xs font-semibold tracking-wide text-blue-700">
                 Growth, Philanthropy &amp; Careers
               </p>
@@ -389,12 +389,13 @@ export function CommunityHub({
             </button>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-200/70 p-1.5 w-fit">
+          <div className="ht-opportunity-filters mt-6 flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-xl bg-slate-200/70 p-1.5">
             {OPP_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setOppFilter(cat)}
+                  aria-pressed={oppFilter === cat}
                 className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                   oppFilter === cat
                     ? 'bg-white text-slate-950 shadow-xs'
