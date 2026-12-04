@@ -9,9 +9,21 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   server: {
-    host: '0.0.0.0', // Expose server to local network or custom DNS aliases
+    host: '::', // Listen on IPv6 localhost and dual-stack interfaces for local/network access.
     port: 5173,
     proxy: {
+      '/api/tribe': {
+        target: process.env.HAPPINESS_TRIBE_API_PROXY || 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
+      '/api/ai': {
+        target: process.env.HAPPINESS_TRIBE_API_PROXY || 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
+      '/api/webhooks': {
+        target: process.env.HAPPINESS_TRIBE_API_PROXY || 'http://127.0.0.1:3001',
+        changeOrigin: true,
+      },
       '/api': {
         target: process.env.NORTHLINE_API_PROXY || 'http://127.0.0.1:3000',
         changeOrigin: true,

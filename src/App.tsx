@@ -9,6 +9,8 @@ import FirmansApp from './projects/real-estate/firmans-home-exterior-and-interio
 import AgrifutureApp from './projects/agency/agrifuture/src/App';
 import AetherCleanApp from './projects/professional-services/3d-luxury-cleaning/src/App';
 import NorthlineApp from '../northline-logistics/src/App';
+import HappinessTribeApp from '../the-happiness-tribe/src/App';
+import '../the-happiness-tribe/src/index.css';
 import './projects/logistics/northline.css';
 import easyliveLogo from './assets/easylive-image.png';
 
@@ -108,19 +110,41 @@ const PROJECT_REGISTRY = {
       'agency-p4': 'agency/project-4',
       'agency-p5': 'agency/project-5',
     }
+  },
+  'Community': {
+    icon: '💛',
+    description: 'Community spaces, wellness resources, and shared experiences.',
+    projects: {
+      'happiness-tribe': 'community/happiness-tribe',
+    }
   }
 };
+
+function HappinessTribeConsole() {
+  return (
+    <iframe
+      title="Happiness Tribe Console"
+      src="/dashboard.html"
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100dvh', border: 0 }}
+    />
+  );
+}
 
 const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<HubLanding />} />
+      <Route path="/" element={<HappinessTribeApp />} />
+      <Route path="/dashboard/*" element={<HappinessTribeConsole />} />
+      <Route path="/hub" element={<HubLanding />} />
       <Route path="/agency-trilink" element={<TrilinkApp />} />
       <Route path="/aurelia" element={<AureliaApp />} />
       <Route path="/pearlview" element={<PearlviewApp />} />
       <Route path="/hearts-and-mind" element={<HeartsAndMindApp />} />
       <Route path="/northline/*" element={<NorthlineApp />} />
       <Route path="/northline" element={<NorthlineApp />} />
+      <Route path="/happiness-tribe/dashboard/*" element={<HappinessTribeConsole />} />
+      <Route path="/happiness-tribe/*" element={<HappinessTribeApp />} />
+      <Route path="/happiness-tribe" element={<HappinessTribeApp />} />
       <Route path="/markwell/*" element={<MarkwellApp />} />
       <Route path="/markwell" element={<MarkwellApp />} />
       <Route path="/firmans/*" element={<FirmansApp />} />
@@ -281,6 +305,8 @@ const HubLanding = () => {
                           ? '/firmans'
                           : slug === 'agrifuture'
                           ? '/agrifuture'
+                          : slug === 'happiness-tribe'
+                          ? '/happiness-tribe'
                           : slug.toLowerCase() === 'aether-clean'
                           ? '/Aether-clean'
                           : `/${slug}`
@@ -348,7 +374,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
         <div style={{ padding: '100px 40px', textAlign: 'center', fontFamily: 'sans-serif' }}>
           <h1 style={{ fontSize: '4rem', margin: 0 }}>404</h1>
           <h2 style={{ color: '#64748b' }}>Project Not Found</h2>
-          <Link to="/" style={{ color: '#3b82f6', textDecoration: 'none', fontWeight: 600 }}>← Back to Showcase</Link>
+          <Link to="/hub" style={{ color: '#3b82f6', textDecoration: 'none', fontWeight: 600 }}>← Back to Showcase</Link>
         </div>
       ));
       return;
@@ -371,7 +397,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
           setComponent(() => () => (
             <div style={{ padding: '40px', textAlign: 'center' }}>
               <p>Dynamic module loading error. Please refresh.</p>
-              <Link to="/">Back to Hub</Link>
+              <Link to="/hub">Back to Hub</Link>
             </div>
           ));
         });
@@ -380,7 +406,7 @@ const ProjectLayoutWrapper = ({ page }: { page: string }) => {
       setComponent(() => () => (
         <div style={{ padding: '40px', textAlign: 'center' }}>
           <p>This page context does not exist: {targetPath}</p>
-          <Link to="/">Back to Hub</Link>
+          <Link to="/hub">Back to Hub</Link>
         </div>
       ));
     }

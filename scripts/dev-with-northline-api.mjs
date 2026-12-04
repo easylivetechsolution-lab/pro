@@ -10,6 +10,11 @@ const api = spawn(npm, ['run', 'dev'], {
   ...spawnOptions,
   cwd: path.join(workspaceRoot, 'northline-logistics'),
 });
+const happinessTribeApi = spawn(npm, ['run', 'dev'], {
+  ...spawnOptions,
+  cwd: path.join(workspaceRoot, 'the-happiness-tribe'),
+  env: { ...process.env, PORT: process.env.HAPPINESS_TRIBE_PORT || '3001' },
+});
 const web = spawn(npm, ['run', 'dev:web'], {
   ...spawnOptions,
   cwd: workspaceRoot,
@@ -20,13 +25,18 @@ const stop = (code = 0) => {
   if (stopping) return;
   stopping = true;
   api.kill();
+  happinessTribeApi.kill();
   web.kill();
   process.exitCode = code;
 };
 
 api.on('error', () => stop(1));
+happinessTribeApi.on('error', () => stop(1));
 web.on('error', () => stop(1));
 api.on('exit', (code) => {
+  if (!stopping) stop(code ?? 1);
+});
+happinessTribeApi.on('exit', (code) => {
   if (!stopping) stop(code ?? 1);
 });
 web.on('exit', (code) => {

@@ -1,0 +1,6 @@
+{
+  "name": "The Happiness Tribe",
+  "description": "Community wellness, Sunday Sessions, podcast hub, searchable mental health resources, kindness tracker, DEI commitments, and opportunities platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

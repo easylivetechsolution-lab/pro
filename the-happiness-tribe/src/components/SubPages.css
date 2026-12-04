@@ -1,0 +1,151 @@
+.ht-subpage {
+  --ht-ink: #081c44;
+  --ht-blue: #0d60f3;
+  color: #233857;
+}
+
+.ht-subpage h1,
+.ht-subpage h2,
+.ht-subpage h3,
+.ht-subpage h4 {
+  font-family: var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);
+  text-wrap: balance;
+}
+
+.ht-subpage section[id] {
+  scroll-margin-top: 86px;
+}
+
+.ht-subpage article {
+  border-color: #e2eaf5;
+  box-shadow: 0 10px 28px rgba(20, 55, 105, 0.075);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.ht-subpage article:hover {
+  transform: translateY(-3px);
+  border-color: #c6d9f3;
+  box-shadow: 0 16px 38px rgba(24, 62, 117, 0.12);
+}
+
+.ht-resources-page article img,
+.ht-events-page article img,
+.ht-about-page article img,
+.ht-community-page article img {
+  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.ht-resources-page article:hover img,
+.ht-events-page article:hover img,
+.ht-about-page article:hover img,
+.ht-community-page article:hover img {
+  transform: scale(1.035);
+}
+
+.ht-resources-page article,
+.ht-events-page article,
+.ht-about-page article,
+.ht-community-page article {
+  border-radius: 20px;
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgba(20, 55, 105, 0.07);
+}
+
+.ht-podcast-page > section:not(.ht-page-hero) {
+  border-color: #e4ebf5;
+}
+
+.ht-podcast-page .rounded-2xl.border,
+.ht-podcast-page .rounded-xl.border {
+  border-color: #e1eaf5;
+  box-shadow: 0 8px 24px rgba(20, 55, 105, 0.055);
+}
+
+.ht-subpage .rounded-2xl.border:not(article),
+.ht-subpage .rounded-xl.border:not(article) {
+  border-color: #dfe8f4;
+  box-shadow: 0 8px 24px rgba(20, 55, 105, 0.065);
+}
+
+.ht-subpage .rounded-2xl.border:not(article):not([role="dialog"]),
+.ht-subpage .rounded-xl.border:not(article):not([role="dialog"]) {
+  background-image: linear-gradient(145deg, rgba(240, 246, 255, 0.36), transparent 48%);
+}
+
+.ht-podcast-page #podcast-hub > div > div > div:first-child {
+  border-color: #dce7f5;
+  border-radius: 24px;
+  background-image: linear-gradient(145deg, #f2f7ff, #fff 58%);
+  box-shadow: 0 18px 48px rgba(17, 58, 119, 0.11);
+}
+
+.ht-podcast-page #podcast-hub > div > div > div:first-child > div.rounded-xl {
+  border-color: #dce7f5;
+  border-radius: 17px;
+  box-shadow: 0 6px 18px rgba(17, 58, 119, 0.07);
+}
+
+.ht-podcast-page #podcast-hub > div > div > div:last-child > button {
+  border-radius: 17px;
+  box-shadow: 0 6px 18px rgba(17, 58, 119, 0.055);
+}
+
+.ht-podcast-page #podcast-hub > div > div > div:last-child > button[aria-pressed="true"] {
+  border-color: #74a9fa;
+  background-image: linear-gradient(120deg, #eff6ff, #fff);
+  box-shadow: 0 10px 26px rgba(13, 96, 243, 0.12);
+}
+
+.ht-subpage [id="live-qa"],
+.ht-subpage [id="kindness-tracker"],
+.ht-subpage [id="opportunities-board"],
+.ht-subpage [id="newsletter-archive"] {
+  scroll-margin-top: 88px;
+}
+
+.ht-subpage input:not([type="checkbox"]):not([type="radio"]),
+.ht-subpage textarea,
+.ht-subpage select {
+  border-color: #d4e0ef;
+  border-radius: 11px;
+  background-color: #fff;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ht-subpage input:focus-visible,
+.ht-subpage textarea:focus-visible,
+.ht-subpage select:focus-visible {
+  border-color: #2d7af5;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(13, 96, 243, 0.13);
+}
+
+.ht-subpage button:focus-visible,
+.ht-subpage a:focus-visible {
+  outline: 3px solid rgba(13, 96, 243, 0.35);
+  outline-offset: 3px;
+}
+
+.ht-subpage [role="dialog"] > div {
+  border: 1px solid #e3eaf4;
+  border-radius: 24px;
+  box-shadow: 0 26px 85px rgba(6, 24, 58, 0.25);
+}
+
+.ht-subpage .font-mono {
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht-subpage article,
+  .ht-subpage input,
+  .ht-subpage textarea,
+  .ht-subpage select {
+    animation: none;
+    transition: none;
+  }
+
+  .ht-subpage article:hover {
+    transform: none;
+  }
+}
